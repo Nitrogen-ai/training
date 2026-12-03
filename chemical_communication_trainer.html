@@ -1866,6 +1866,8 @@ const STATE_AT_STP = {
   // Imine: als Reinstoff instabil (oligomerisieren), nur in der Gasphase untersucht
   // Zustand in Anführungszeichen: keine beständige Substanz
   methanimin:"„g“", ethanimin:"„g“", propanimin:"„g“",
+  // Kunststoffe (Repetiereinheit): fest
+  pe:"s", pp:"s", pvc:"s", ps:"s", pmma:"s", ptfe:"s", pan:"s", pva:"s", pla:"s", phb:"s", pet:"s",
 };
 
 /* Default-Heuristik für nicht gelistete Substanzen (v.a. Organik):
@@ -1965,9 +1967,9 @@ function formulaWithState(subst) {
    tatsächlichen Skelett-Koordinaten (Spatprodukt), nie von Hand.
    ============================================================ */
 const DEG = Math.PI / 180;
-const ATOMIC_NUM = { H:1, C:6, N:7, O:8, S:16, R:0 };
-const VALENCE = { C:4, N:3, O:2, S:2 };
-const LONE_PAIRS = { N:1, O:2, S:2 };
+const ATOMIC_NUM = { H:1, C:6, N:7, O:8, S:16, R:0, F:9, Cl:17 };
+const VALENCE = { C:4, N:3, O:2, S:2, F:1, Cl:1 };
+const LONE_PAIRS = { N:1, O:2, S:2, F:3, Cl:3 };
 const EXO_FAN = 90 * DEG;   // S4: Abstand zweier Substituenten am selben Ringatom (gem-Dimethyl)
 
 function parseSpec(str) {
@@ -1989,6 +1991,12 @@ function parseSpec(str) {
       pend = null; continue;
     }
     if (ch === "<") { const j = str.indexOf(">", i); atoms[cur].tag = str.slice(i + 1, j); i = j; continue; }
+    // [Cl]: Element mit zwei Buchstaben (Kunststoffe: PVC)
+    if (ch === "[") {
+      const j = str.indexOf("]", i), idx = atoms.length; atoms.push({ e: str.slice(i + 1, j) });
+      if (cur >= 0) { const b = pend || { o:1 }; bonds.push({ a: cur, b: idx, o: b.o, st: b.st }); }
+      cur = idx; pend = null; i = j; continue;
+    }
     if (ch >= "A" && ch <= "Z") {
       const idx = atoms.length; atoms.push({ e: ch });
       if (cur >= 0) { const b = pend || { o:1 }; bonds.push({ a: cur, b: idx, o: b.o, st: b.st }); }
@@ -2996,6 +3004,106 @@ for (const d of ENGINE_DEFS) {
   });
 }
 
+/* ============================================================
+   KUNSTSTOFFE (Q1 18–20): Repetiereinheiten mit festem Layout
+   Hauptkette waagerecht (x), Seitengruppen nach oben (y < 0) oder unten; R = Kettenfortsetzung
+   (render: kein Symbol, eckige Klammern quer über beide Endbindungen, rechts unten n).
+   Lewis: H über fillHydrogens; Skelett: Hauptkette im Zickzack (±ZZ), Seitengruppen wandern mit,
+   Phase so, dass die erste Seitengruppe außen am Knick sitzt.
+   atoms: [Element, x, y], bonds: [a, b, Ordnung], chain: Indizes der Hauptkette inkl. beider R.
+   ============================================================ */
+const POLY_ZZ = 0.3;
+const hexRing = (cx, cy, start) => [0, 1, 2, 3, 4, 5].map(k => ["C", cx + Math.cos((start + 60 * k) * DEG), cy + Math.sin((start + 60 * k) * DEG)]);
+const POLY_DEFS = [
+  {key:"pe", group:"polymerisat", name:"Polyethen (PE)", en:"Polyethylene (PE)", formula:"(C₂H₄)ₙ",
+    aliases:["polyethen","polyethylen","pe","polyethylene","pe-ld","pe-hd"],
+    atoms:[["R",0,0],["C",1,0],["C",2,0],["R",3,0]], bonds:[[0,1,1],[1,2,1],[2,3,1]], chain:[0,1,2,3]},
+  {key:"pp", group:"polymerisat", name:"Polypropen (PP)", en:"Polypropylene (PP)", formula:"(C₃H₆)ₙ",
+    aliases:["polypropen","polypropylen","pp","polypropylene"],
+    atoms:[["R",0,0],["C",1,0],["C",2,0],["R",3,0],["C",2,-1]], bonds:[[0,1,1],[1,2,1],[2,3,1],[2,4,1]], chain:[0,1,2,3]},
+  {key:"pvc", group:"polymerisat", name:"Polyvinylchlorid (PVC)", en:"Polyvinyl chloride (PVC)", formula:"(C₂H₃Cl)ₙ",
+    aliases:["polyvinylchlorid","pvc","polyvinyl chloride","poly(vinylchlorid)","polychlorethen"],
+    atoms:[["R",0,0],["C",1,0],["C",2,0],["R",3,0],["Cl",2,1]], bonds:[[0,1,1],[1,2,1],[2,3,1],[2,4,1]], chain:[0,1,2,3]},
+  {key:"ps", group:"polymerisat", name:"Polystyrol (PS)", en:"Polystyrene (PS)", formula:"(C₈H₈)ₙ",
+    aliases:["polystyrol","ps","polystyrene","polyphenylethen","styropor"],
+    atoms:[["R",0,0],["C",1,0],["C",2,0],["R",3,0], ...hexRing(2, 2, -90)],
+    bonds:[[0,1,1],[1,2,1],[2,3,1],[2,4,1],[4,5,2],[5,6,1],[6,7,2],[7,8,1],[8,9,2],[9,4,1]], chain:[0,1,2,3]},
+  {key:"pmma", group:"polymerisat", name:"Polymethylmethacrylat (PMMA)", en:"Poly(methyl methacrylate) (PMMA)", formula:"(C₅H₈O₂)ₙ",
+    aliases:["polymethylmethacrylat","pmma","plexiglas","acrylglas","poly(methylmethacrylat)","poly(methyl methacrylate)","polymethacrylsäuremethylester"],
+    atoms:[["R",0,0],["C",1,0],["C",2,0],["R",3,0],["C",2,-1],["C",2,1],["O",1.134,1.5],["O",2.866,1.5],["C",2.866,2.5]],
+    bonds:[[0,1,1],[1,2,1],[2,3,1],[2,4,1],[2,5,1],[5,6,2],[5,7,1],[7,8,1]], chain:[0,1,2,3]},
+  {key:"ptfe", group:"polymerisat", name:"Polytetrafluorethen (PTFE)", en:"Polytetrafluoroethylene (PTFE)", formula:"(C₂F₄)ₙ",
+    aliases:["polytetrafluorethen","polytetrafluorethylen","ptfe","teflon","polytetrafluoroethylene"],
+    atoms:[["R",0,0],["C",1,0],["C",2,0],["R",3,0],["F",1,-1],["F",1,1],["F",2,-1],["F",2,1]],
+    bonds:[[0,1,1],[1,2,1],[2,3,1],[1,4,1],[1,5,1],[2,6,1],[2,7,1]], chain:[0,1,2,3]},
+  {key:"pan", group:"polymerisat", name:"Polyacrylnitril (PAN)", en:"Polyacrylonitrile (PAN)", formula:"(C₃H₃N)ₙ",
+    aliases:["polyacrylnitril","pan","polyacrylonitrile"],
+    atoms:[["R",0,0],["C",1,0],["C",2,0],["R",3,0],["C",2,1],["N",2,2]], bonds:[[0,1,1],[1,2,1],[2,3,1],[2,4,1],[4,5,3]], chain:[0,1,2,3]},
+  {key:"pva", group:"polymerisat", name:"Polyvinylalkohol (PVA)", en:"Polyvinyl alcohol (PVA)", formula:"(C₂H₄O)ₙ",
+    aliases:["polyvinylalkohol","pva","pvoh","polyvinyl alcohol"],
+    atoms:[["R",0,0],["C",1,0],["C",2,0],["R",3,0],["O",2,1]], bonds:[[0,1,1],[1,2,1],[2,3,1],[2,4,1]], chain:[0,1,2,3]},
+  {key:"pla", group:"polyester", name:"Polylactid (PLA)", en:"Polylactide (PLA)", formula:"(C₃H₄O₂)ₙ",
+    aliases:["polylactid","pla","polymilchsäure","polylactide","polylactic acid"],
+    atoms:[["R",0,0],["O",1,0],["C",2,0],["C",3,0],["R",4,0],["C",2,-1],["O",3,1]],
+    bonds:[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[2,5,1],[3,6,2]], chain:[0,1,2,3,4]},
+  {key:"phb", group:"polyester", name:"Polyhydroxybuttersäure (PHB)", en:"Polyhydroxybutyrate (PHB)", formula:"(C₄H₆O₂)ₙ",
+    aliases:["polyhydroxybuttersäure","polyhydroxybutyrat","phb","polyhydroxybutyrate"],
+    atoms:[["R",0,0],["O",1,0],["C",2,0],["C",3,0],["C",4,0],["R",5,0],["C",2,-1],["O",4,1]],
+    bonds:[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[2,6,1],[4,7,2]], chain:[0,1,2,3,4,5]},
+  {key:"pet", group:"polyester", name:"Polyethylenterephthalat (PET)", en:"Polyethylene terephthalate (PET)", formula:"(C₁₀H₈O₄)ₙ",
+    aliases:["polyethylenterephthalat","pet","polyethylene terephthalate","pete"],
+    atoms:[["R",0,0],["O",1,0],["C",2,0],["C",3,0],["O",4,0],["C",5,0],["O",5,-1], ...hexRing(7, 0, 180),["C",9,0],["O",9,-1],["R",10,0]],
+    bonds:[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,2],[5,7,1],[7,8,2],[8,9,1],[9,10,2],[10,11,1],[11,12,2],[12,7,1],[10,13,1],[13,14,2],[13,15,1]],
+    chain:[0,1,2,3,4,5,7,10,13,15], ring:[7,8,9,10,11,12]}
+];
+// R-Enden so weit nach außen, dass die Klammern (0,3 Bindungslängen innen vom R) nichts schneiden
+function polyEndsOutward(st) {
+  const inner = st.atoms.filter(a => a.e !== "R");
+  const x0 = Math.min(...inner.map(a => a.x)), x1 = Math.max(...inner.map(a => a.x));
+  for (const b of st.bonds) {
+    const [r, k] = st.atoms[b.a].e === "R" ? [b.a, b.b] : st.atoms[b.b].e === "R" ? [b.b, b.a] : [-1, -1];
+    if (r < 0) continue;
+    const R = st.atoms[r], K = st.atoms[k];
+    R.x = R.x < K.x ? Math.min(K.x - 1, x0 - 0.65) : Math.max(K.x + 1, x1 + 0.65);
+    R.y = K.y;
+  }
+  return st;
+}
+function polymerStruct(d, mode) {
+  const atoms = d.atoms.map(([e, x, y]) => ({ e, x, y, lp: e === "R" ? 0 : (LONE_PAIRS[e] || 0), hidden: false, polyEnd: e === "R" }));
+  const bonds = d.bonds.map(([a, b, o]) => ({ a, b, o }));
+  if (mode === "skeletal") {
+    // Anker: jedes Seitenatom gehört zu dem Hauptkettenatom, von dem aus es ohne Hauptkette erreichbar ist
+    const anchor = new Array(atoms.length).fill(-1);
+    d.chain.forEach(c => { anchor[c] = c; });
+    const adj = atoms.map(() => []); bonds.forEach(b => { adj[b.a].push(b.b); adj[b.b].push(b.a); });
+    for (const c of d.chain) { const st = [c]; while (st.length) { const u = st.pop(); for (const v of adj[u]) if (anchor[v] < 0) { anchor[v] = c; st.push(v); } } }
+    // Phase: erstes Hauptkettenatom mit Seitengruppe knickt zu seiner Seitengruppe hin
+    let phase = 1;
+    for (let k = 0; k < d.chain.length; k++) {
+      const c = d.chain[k], side = atoms.findIndex((a, i) => anchor[i] === c && i !== c);
+      if (side >= 0 && !(d.ring && d.ring.includes(c))) { const up = atoms[side].y < atoms[c].y ? -1 : 1; phase = (k % 2 === 0 ? 1 : -1) * up; break; }
+    }
+    const shift = d.chain.map((c, k) => (d.ring && d.ring.includes(c) ? 0 : (k % 2 === 0 ? 1 : -1) * phase * POLY_ZZ));
+    const byChain = new Map(d.chain.map((c, k) => [c, shift[k]]));
+    atoms.forEach((a, i) => { if (!(d.ring && d.ring.includes(anchor[i]))) a.y += byChain.get(anchor[i]) || 0; });
+    atoms.forEach(a => { a.hidden = a.e === "C"; });
+    addSkeletalHeteroH(atoms, bonds);
+    return polyEndsOutward({ atoms, bonds, name: d.name, formula: d.formula, polymer: true });
+  }
+  const s = fillHydrogens({ atoms, bonds, name: d.name, formula: d.formula }, true);
+  s.atoms.forEach(a => { if (a.e === "R") a.polyEnd = true; });
+  return polyEndsOutward({ ...s, polymer: true });
+}
+for (const d of POLY_DEFS) {
+  SUBSTANCES.push({
+    key: d.key, name: d.name, en: d.en, formula: d.formula, aliases: d.aliases,
+    klass: "organ", sub: "kunststoff", group: d.group,
+    full: () => engineCached("full:" + d.key, () => polymerStruct(d, "full")),
+    skeletal: () => engineCached("sk:" + d.key, () => polymerStruct(d, "skeletal"))
+  });
+}
+
 /* Fischer-Projektionen der L-Aminosäuren (chain = Gruppen von oben nach unten unter dem α-C).
    Zweites Stereozentrum explizit: L-Thr (2S,3R) OH rechts, L-Ile (2S,3S) CH₃ links (per CIP geprüft).
    Ringgruppen der Seitenkette als Summenformel (C6H5 Phenyl, C6H4–OH, C3H3N2 Imidazolyl, C8H6N Indolyl). */
@@ -3901,7 +4009,8 @@ const CLASS_META = {
   polyol:     {emoji:"🍬",  de:"Polyole",                       en:"Polyols",       sub:true},
   aminosaeure:{emoji:"🧬",  de:"Aminosäuren",                   en:"Amino Acids",   sub:true},
   peptid:     {emoji:"⛓️",  de:"Peptide",                       en:"Peptides",      sub:true},
-  imin:       {emoji:"🌌",  de:"Imine",                         en:"Imines",        sub:true}
+  imin:       {emoji:"🌌",  de:"Imine",                         en:"Imines",        sub:true},
+  kunststoff: {emoji:"🎄",  de:"Kunststoffe",                   en:"Plastics",      sub:true}
 };
 
 /* Zuordnung zu Stufen (Info-Feld an jeder Stoffklasse):
@@ -3931,7 +4040,8 @@ const CLASS_LEVEL = {
   polyol:     {grade:null,   sek2:true, deep:true},
   aminosaeure:{grade:null,   sek2:true, deep:false},
   peptid:     {grade:null,   sek2:true, deep:false},
-  imin:       {grade:null,   sek2:true, deep:true}
+  imin:       {grade:null,   sek2:true, deep:true},
+  kunststoff: {grade:null,   sek2:true, deep:false}
 };
 
 /* Vorauswahl innerhalb einer Stoffklasse (Peptide: Di-/Tri-/Tetra-/Penta-/Oligopeptide); Substanz-Feld `group` */
@@ -3942,6 +4052,10 @@ const CLASS_GROUPS = {
     { id: "tetra", de: "Tetrapeptide", en: "Tetrapeptides" },
     { id: "penta", de: "Pentapeptide", en: "Pentapeptides" },
     { id: "oligo", de: "Oligopeptide", en: "Oligopeptides" }
+  ],
+  kunststoff: [
+    { id: "polymerisat", de: "Polymerisate", en: "Addition polymers" },
+    { id: "polyester",   de: "Polyester",    en: "Polyesters" }
   ]
 };
 
@@ -3963,7 +4077,7 @@ const CLASS_ORDER = [
   "element","metal","transition","salt","molecule","acid","base",
   "alkan","alkan_iso","alken","alken_iso","alkin","alkin_iso",
   "aromat","alkanol","alkanal","alkanon","alkansaeure","ester",
-  "polyen","polyol","imin","aminosaeure","peptid"
+  "polyen","polyol","imin","aminosaeure","peptid","kunststoff"
 ];
 
 /* Alte CLASSES-Variable für Rückwärtskompatibilität (wird im neuen UI nicht mehr verwendet) */
@@ -4072,6 +4186,7 @@ function render(struct, opts) {
 
   // Maske: welche Atome zeichnen wir?
   const visible = atoms.map(a => {
+    if (a.polyEnd) return false; // Kunststoffe: Kettenfortsetzung ohne Symbol
     if (a.hidden) return false; // nur im Skelett
     if (a.e === "H" && !showH && !isSkel) return false;
     return true;
@@ -4236,6 +4351,28 @@ function render(struct, opts) {
         b0x + px*off, b0y + py*off
       ));
     }
+  }
+
+  /* Kunststoffe: eckige Klammern quer über die beiden Bindungen zur Kettenfortsetzung, rechts unten n */
+  if (struct.polymer) {
+    let y0 = Infinity, y1 = -Infinity;
+    atoms.forEach((a, i) => { if (!a.polyEnd && (visible[i] || a.e !== "H")) { y0 = Math.min(y0, toY(a.y)); y1 = Math.max(y1, toY(a.y)); } });
+    const pad = Math.max(fontSize * 0.75, (showLP ? lpDist + lpDot * 2 : 0) + fontSize * 0.2);
+    y0 -= pad; y1 += pad;
+    const ends = [];
+    for (const b of bonds) {
+      const [e, k] = atoms[b.a].polyEnd ? [b.a, b.b] : atoms[b.b].polyEnd ? [b.b, b.a] : [-1, -1];
+      if (e < 0) continue;
+      const inward = Math.sign(toX(atoms[k].x) - toX(atoms[e].x)) || 1;
+      ends.push({ x: toX(atoms[e].x) + inward * 0.3 * scale, inward });
+    }
+    const hook = fontSize * 0.32, sw = stroke.toFixed(2);
+    for (const en of ends) {
+      const xh = en.x + en.inward * hook;
+      bondParts.push(`<path d="M${xh.toFixed(2)},${y0.toFixed(2)} L${en.x.toFixed(2)},${y0.toFixed(2)} L${en.x.toFixed(2)},${y1.toFixed(2)} L${xh.toFixed(2)},${y1.toFixed(2)}" fill="none" stroke="#1c1712" stroke-width="${sw}" stroke-linejoin="miter"/>`);
+    }
+    const rechts = ends.reduce((m, en) => (!m || en.x > m.x ? en : m), null);
+    if (rechts) bondParts.push(`<text x="${(rechts.x + fontSize * 0.18).toFixed(2)}" y="${(y1 + fontSize * 0.28).toFixed(2)}" font-size="${(fontSize * 0.8).toFixed(2)}" font-family="'Helvetica Neue',Helvetica,Arial,sans-serif" font-style="italic" fill="#1c1712">n</text>`);
   }
 
   /* Atom-Labels (weißer Hintergrund-Pad, unabhängig vom Papier-Beige) */
@@ -5640,7 +5777,7 @@ const TILE_FISCHER = { id: "fischer", emoji: "✚", labelKey: "tile_fischer" };
    sowie die funktionellen Klassen Alkanole, Alkanale, Alkanone, Carbonsäuren und Ester.
    Die Skelett-Kachel erscheint nur, wenn skeletal() tatsächlich etwas liefert. */
 const SKELETAL_CLASSES = ["alkan","alkan_iso","alken","alken_iso","alkin","alkin_iso",
-                          "aromat","alkanol","alkanal","alkanon","alkansaeure","ester","polyen","polyol","imin","aminosaeure","peptid"];
+                          "aromat","alkanol","alkanal","alkanon","alkansaeure","ester","polyen","polyol","imin","aminosaeure","peptid","kunststoff"];
 function taskTypesFor(subst) {
   if (!subst) return TASK_TYPES;
   if (subst.klass === "transition") {
@@ -5847,6 +5984,18 @@ const CONTEXT_INFO = {
   methanimin:{emoji:"🌌", de:"Einfachstes Imin (H₂C=NH): eine C=N-Doppelbindung, am Stickstoff ein H-Atom und ein freies Elektronenpaar. Instabil – als Reinstoff reagiert es sofort mit sich selbst weiter (Oligomerisierung). In interstellaren Gaswolken wurde es nachgewiesen; dort gilt es als mögliche Vorstufe auf dem Weg zu Aminosäuren wie Glycin.", en:"Simplest imine (H₂C=NH): a C=N double bond, with one H atom and a lone pair on the nitrogen. Unstable – as a pure substance it immediately reacts with itself (oligomerisation). It has been detected in interstellar gas clouds, where it is considered a possible precursor on the way to amino acids such as glycine."},
   ethanimin:{emoji:"🔁", de:"Entsteht aus Ethanal (Acetaldehyd) und Ammoniak unter Wasserabspaltung (Kondensation) – so bilden sich Imine allgemein aus Aldehyden oder Ketonen. Mit Wasser läuft die Reaktion umgekehrt zurück (Hydrolyse). Wegen der starren C=N-Bindung gibt es ein E- und ein Z-Isomer (gezeigt: E). Als Reinstoff instabil, es lagert sich zu einem Ring aus drei Molekülen zusammen (Trimer).", en:"Formed from ethanal (acetaldehyde) and ammonia with loss of water (condensation) – this is how imines generally form from aldehydes or ketones. With water the reaction runs backwards (hydrolysis). Because the C=N bond is rigid there is an E and a Z isomer (shown: E). Unstable as a pure substance; three molecules join to form a ring (trimer)."},
   propanimin:{emoji:"👁️", de:"Entsteht aus Propanal und Ammoniak. Die Iminogruppe (C=NH) sitzt am Kettenende, daher der Lokant 1. Wie alle Imine mit N–H instabil; beständiger werden Imine, wenn am Stickstoff ein organischer Rest sitzt (Schiff'sche Basen). So ist im Sehpigment Rhodopsin das Polyen Retinal über eine Iminbindung an das Protein gebunden.", en:"Formed from propanal and ammonia. The imino group (C=NH) is at the end of the chain, hence the locant 1. Like all imines with N–H it is unstable; imines become more stable when the nitrogen carries an organic group (Schiff bases). In the visual pigment rhodopsin, for example, the polyene retinal is bound to the protein through an imine bond."},
+  // ---- Kunststoffe (Repetiereinheiten, Q1 18–20) ----
+  pe:{emoji:"🛍️", de:"Häufigster Kunststoff: Tüten, Folien, Eimer. Entsteht durch radikalische Polymerisation von Ethen. Die Ketten bestehen nur aus C–C- und C–H-Bindungen, sind unpolar und werden nur über Van-der-Waals-Kräfte zusammengehalten: ein Thermoplast, leichter als Wasser (ρ ≈ 0,92–0,96 g/cm³), biologisch nicht abbaubar, auch als Bio-PE aus Zuckerrohr.", en:"The most common plastic: bags, films, buckets. Made by radical polymerisation of ethene. The chains contain only C–C and C–H bonds, are non-polar and held together only by Van-der-Waals forces: a thermoplastic, lighter than water (ρ ≈ 0.92–0.96 g/cm³), not biodegradable, also available as bio-PE from sugar cane."},
+  pp:{emoji:"🔋", de:"Aus Propen; jedes zweite Kohlenstoff-Atom der Kette trägt eine Methylgruppe. Sehr leicht (ρ ≈ 0,90 g/cm³) und hitzebeständiger als PE: Joghurtbecher, Batteriekästen, Dichtungen.", en:"Made from propene; every second carbon atom of the chain carries a methyl group. Very light (ρ ≈ 0.90 g/cm³) and more heat-resistant than PE: yoghurt pots, battery cases, seals."},
+  pvc:{emoji:"🚿", de:"Aus Vinylchlorid (Chlorethen), das aus Ethin und Chlorwasserstoff entsteht (elektrophile Addition). Die polare C–Cl-Bindung erhöht die Kräfte zwischen den Ketten: Hart-PVC für Rohre und Fensterprofile, mit Weichmachern weich für Schläuche und Bodenbeläge. Brennt schlecht und setzt dabei Chlorwasserstoff frei.", en:"Made from vinyl chloride (chloroethene), which is formed from ethyne and hydrogen chloride (electrophilic addition). The polar C–Cl bond strengthens the forces between the chains: rigid PVC for pipes and window frames, plasticised soft PVC for hoses and floor coverings. Burns poorly and releases hydrogen chloride."},
+  ps:{emoji:"🥡", de:"Aus Styrol (Vinylbenzol). Die sperrigen Phenylringe machen PS hart, glasklar und spröde: CD-Hüllen, Joghurtbecher. Mit Pentan aufgeschäumt entsteht Styropor (EPS). Brennt stark rußend wegen der aromatischen Ringe.", en:"Made from styrene (vinylbenzene). The bulky phenyl rings make PS hard, clear and brittle: CD cases, yoghurt pots. Foamed with pentane it becomes expanded polystyrene (EPS). Burns with a very sooty flame because of the aromatic rings."},
+  pmma:{emoji:"🔆", de:"Plexiglas (Acrylglas) aus Methacrylsäuremethylester (MMA), radikalisch polymerisiert, z. B. mit Dibenzoylperoxid als Radikalstarter. Die Seitengruppen verhindern kristalline Bereiche: glasklar, leicht, bruchfest; Rückleuchten, Brillengläser. Ein Thermoplast, der sich beim Erhitzen wieder in MMA zerlegen lässt. Resin-Harze für 3D-Drucker sind dagegen vernetzte Diacrylate, kein PMMA.", en:"Plexiglass (acrylic glass) from methyl methacrylate (MMA), polymerised radically, e.g. with dibenzoyl peroxide as initiator. The side groups prevent crystalline regions: crystal-clear, light, shatter-resistant; tail lights, spectacle lenses. A thermoplastic that can be split back into MMA by heating. 3D-printing resins, by contrast, are crosslinked diacrylates, not PMMA."},
+  ptfe:{emoji:"🍳", de:"Teflon: Alle H-Atome des Polyethens sind durch F-Atome ersetzt. Die sehr starken C–F-Bindungen und die Hülle aus F-Atomen machen PTFE extrem reaktionsträge und antihaftend: Pfannenbeschichtung, Dichtungen, Membran in Gore-Tex. Gehört zu den PFAS, die sich in der Umwelt kaum abbauen.", en:"Teflon: all H atoms of polyethylene are replaced by F atoms. The very strong C–F bonds and the sheath of F atoms make PTFE extremely unreactive and non-stick: pan coatings, seals, the membrane in Gore-Tex. It belongs to the PFAS, which hardly break down in the environment."},
+  pan:{emoji:"🧶", de:"Aus Acrylnitril; die polaren Nitrilgruppen (–C≡N) ziehen die Ketten stark zusammen. Wird zu Fasern versponnen (Acrylwolle) und ist Ausgangsstoff für Kohlenstofffasern. Als Monomer steckt Acrylnitril auch im Copolymer ABS.", en:"Made from acrylonitrile; the polar nitrile groups (–C≡N) pull the chains strongly together. Spun into fibres (acrylic wool) and the starting material for carbon fibres. As a monomer, acrylonitrile is also part of the copolymer ABS."},
+  pva:{emoji:"🫧", de:"Polyvinylalkohol: viele OH-Gruppen bilden Wasserstoffbrücken zu Wasser, darum wasserlöslich. Folie von Waschmittelkapseln und Spülmaschinentabs, wasserlösliches Stützmaterial im 3D-Druck. Entsteht nicht direkt aus „Vinylalkohol“, sondern über Polyvinylacetat. Löslich heißt nicht abbaubar.", en:"Polyvinyl alcohol: many OH groups form hydrogen bonds to water, hence water-soluble. Film of detergent pods and dishwasher tablets, water-soluble support material in 3D printing. Not made directly from 'vinyl alcohol' but via polyvinyl acetate. Soluble does not mean biodegradable."},
+  pla:{emoji:"🖨️", de:"Polyester aus Milchsäure (aus Maisstärke oder Zucker durch Fermentation): Standard-Filament im 3D-Druck. Glasübergang bei etwa 60 °C. Die Esterbindungen werden durch Hydrolyse gespalten, aber zügig nur bei 58 °C in industriellen Kompostieranlagen, nicht im Gartenkompost.", en:"Polyester from lactic acid (from corn starch or sugar by fermentation): the standard filament in 3D printing. Glass transition at about 60 °C. The ester bonds are split by hydrolysis, but quickly only at 58 °C in industrial composting plants, not in garden compost."},
+  phb:{emoji:"🦠", de:"Polyester, den Bakterien als Energiespeicher in ihren Zellen bilden. Wird auch im Boden und im Meerwasser von Mikroorganismen vollständig abgebaut, ist aber teurer und spröder als PE.", en:"A polyester that bacteria build inside their cells as an energy store. Completely broken down by microorganisms even in soil and seawater, but more expensive and more brittle than PE."},
+  pet:{emoji:"🥤", de:"Polyester aus Ethandiol und Terephthalsäure: Getränkeflaschen und Textilfasern (Polyester). Trotz Esterbindungen in der Natur kaum abbaubar: aromatische Ringe, teilkristalline Bereiche, Glasübergang bei etwa 75 °C. Gut recycelbar (Pfandsystem); das Bakterium Ideonella sakaiensis zersetzt dünne PET-Folien mit dem Enzym PETase.", en:"Polyester from ethanediol and terephthalic acid: drinks bottles and textile fibres (polyester). Despite its ester bonds hardly biodegradable: aromatic rings, partly crystalline regions, glass transition at about 75 °C. Easy to recycle (deposit system); the bacterium Ideonella sakaiensis degrades thin PET films with the enzyme PETase."},
   // ---- Aminosäuren ----
   glycin:{emoji:"🧵", de:"Kleinste Aminosäure – die Seitenkette ist nur ein H-Atom, daher als einzige nicht chiral. Neutral. Häufig im Kollagen (jede dritte Position), weil sie enge Faltungen erlaubt.", en:"Smallest amino acid – its side chain is just an H atom, so it is the only one that is not chiral. Neutral. Common in collagen (every third position) because it allows tight folds."},
   alanin:{emoji:"🧪", de:"Einfachste chirale Aminosäure mit unpolarer Methyl-Seitenkette (neutral). Kommt in Seide häufig vor und dient im Muskel als Stickstoff-Transportform (Glucose-Alanin-Zyklus).", en:"Simplest chiral amino acid with a non-polar methyl side chain (neutral). Abundant in silk; muscles use it to transport nitrogen (glucose–alanine cycle)."},

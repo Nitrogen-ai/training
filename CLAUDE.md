@@ -83,6 +83,13 @@ Nachbarbindungen (Gleichstand: nach unten). Zentriert bleibt nur C=O/C=S mit bes
 Bindung. Lewis-Formeln (structural) zeichnen weiter symmetrisch. Gilt automatisch für alle Engine-Stoffe und
 für mit `render` erzeugte Fremdgrafiken (z. B. Ninhydrin).
 
+**Kunststoffe (`sub:"kunststoff"`, seit 2026-12-03):** eigener Katalog `POLY_DEFS` mit festem Layout (nicht die Engine:
+deren Zickzack-Kandidaten setzen Klammern quer durch Atome). Hauptkette waagerecht, Seitengruppen oben/unten, `R` =
+Kettenfortsetzung (`polyEnd`: kein Symbol, `polyEndsOutward` schiebt R hinter das äußerste Atom); `render` zeichnet bei
+`struct.polymer` eckige Klammern 0,3 Bindungslängen innen vom R und rechts unten _n_. Lewis über `fillHydrogens`,
+Skelett: Hauptkette ±`POLY_ZZ` im Zickzack. Gruppen `polymerisat`/`polyester` (`CLASS_GROUPS`). `parseSpec` kennt
+jetzt `[Cl]`; `VALENCE`/`LONE_PAIRS` mit F und Cl. Regression 708 alte Renderings identisch.
+
 **Säure-Base-Formen (Export-Modus, nur Lewis):** `protGroups` findet in `subst.full()` über Bindungsmuster
 Carboxylgruppen (α / Rest), α-N und basische Seitenketten (Lys-NH₂, Arg-Guanidino =NH, His-Ring-N); `protApply`
 deprotoniert (O⁻, 3 freie EP) bzw. protoniert (N⁺, H über `fillHydrogens` mit `vDelta`), Koordinaten bleiben.
