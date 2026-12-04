@@ -1869,6 +1869,8 @@ const STATE_AT_STP = {
   methanimin:"„g“", ethanimin:"„g“", propanimin:"„g“",
   // Kunststoffe (Repetiereinheit): fest
   pe:"s", pp:"s", pvc:"s", ps:"s", pmma:"s", ptfe:"s", pan:"s", pva:"s", pla:"s", phb:"s", pet:"s",
+  // stabilisierte Radikalstarter
+  dibenzoylperoxid:"s", aibn:"s", tpol:"l",
 };
 
 /* Default-Heuristik für nicht gelistete Substanzen (v.a. Organik):
@@ -1969,8 +1971,8 @@ function formulaWithState(subst) {
    ============================================================ */
 const DEG = Math.PI / 180;
 const ATOMIC_NUM = { H:1, C:6, N:7, O:8, S:16, R:0, F:9, Cl:17 };
-const VALENCE = { C:4, N:3, O:2, S:2, F:1, Cl:1 };
-const LONE_PAIRS = { N:1, O:2, S:2, F:3, Cl:3 };
+const VALENCE = { C:4, N:3, O:2, S:2, F:1, Cl:1, P:5 };
+const LONE_PAIRS = { N:1, O:2, S:2, F:3, Cl:3, P:0 };
 const EXO_FAN = 90 * DEG;   // S4: Abstand zweier Substituenten am selben Ringatom (gem-Dimethyl)
 
 function parseSpec(str) {
@@ -2991,11 +2993,22 @@ const ENGINE_DEFS = [
   {key:"oxytocin", sub:"peptid", group:"oligo", name:"Oxytocin", en:"Oxytocin", formula:"C₄₃H₆₆N₁₂O₁₂S₂",
     aliases:["oxytocin","ocytocin","oxitocin"],
     spec:"NC1C(=O)NC(CC2=CC=C(O)C=C2)C(=O)NC(C(CC)C)C(=O)NC(CCC(N)=O)C(=O)NC(CC(=O)N)C(=O)NC(CSSC1)C(=O)N3CCCC3C(=O)NC(CC(C)C)C(=O)NCC(=O)N",
-    flips:[[5,6],[25,26],[34,35],[57,62],[17,18]]}
+    flips:[[5,6],[25,26],[34,35],[57,62],[17,18]]},
+  // Stabilisierte Radikalstarter (Q1 20): keine gemeinsame funktionelle Gruppe, gemeinsam ist die schwache Bindung,
+  // deren Bruch zwei mesomerie- bzw. hyperkonjugativ stabilisierte Radikale liefert
+  {key:"dibenzoylperoxid", sub:"radikalstarter", name:"Dibenzoylperoxid", en:"Dibenzoyl peroxide", formula:"C₁₄H₁₀O₄",
+    aliases:["dibenzoylperoxid","benzoylperoxid","dibenzoyl peroxide","benzoyl peroxide","bpo","dbpo"],
+    spec:"C1=CC=CC=C1C(=O)OOC(=O)C2=CC=CC=C2"},
+  {key:"aibn", sub:"radikalstarter", name:"Azobis(isobutyronitril) (AIBN)", en:"Azobisisobutyronitrile (AIBN)", formula:"C₈H₁₂N₄",
+    aliases:["aibn","azobis(isobutyronitril)","azobisisobutyronitril","azobisisobutyronitrile","2,2'-azobis(2-methylpropannitril)","2,2′-azobis(2-methylpropannitril)","azodiisobutyronitril"],
+    spec:"CC(C)(C#N)N=NC(C)(C)C#N"},
+  {key:"tpol", sub:"radikalstarter", name:"TPO-L", en:"TPO-L", formula:"C₁₈H₂₁O₃P",
+    aliases:["tpo-l","tpol","tpo l","ethyl-(2,4,6-trimethylbenzoyl)phenylphosphinat","ethyl (2,4,6-trimethylbenzoyl)phenylphosphinate","ethyl-2,4,6-trimethylbenzoylphenylphosphinat"],
+    spec:"CCO[P](=O)(C1=CC=CC=C1)C(=O)C2=C(C)C=C(C)C=C2C", flips:[[3,2]]}
 ];
 for (const d of ENGINE_DEFS) {
   const built = () => engineCached("sk:" + d.key, () => d.chain ? polyolSkeleton(d.chain, d.name, d.formula)
-    : buildSkeleton(d.spec, d.name, d.formula, d.sub === "aminosaeure" ? { orient: aminoOrient } : d.sub === "peptid" ? { orient: peptideOrient, flips: d.flips, layout: d.layout } : undefined));
+    : buildSkeleton(d.spec, d.name, d.formula, d.sub === "aminosaeure" ? { orient: aminoOrient } : d.sub === "peptid" ? { orient: peptideOrient, flips: d.flips, layout: d.layout } : d.flips ? { flips: d.flips } : undefined));
   const withNote = s => (d.note ? { ...s, note: d.note } : s);
   SUBSTANCES.push({
     key: d.key, name: d.name, en: d.en, formula: d.formula, aliases: d.aliases,
@@ -4128,7 +4141,8 @@ const CLASS_META = {
   aminosaeure:{emoji:"🧬",  de:"Aminosäuren",                   en:"Amino Acids",   sub:true},
   peptid:     {emoji:"⛓️",  de:"Peptide",                       en:"Peptides",      sub:true},
   imin:       {emoji:"🌌",  de:"Imine",                         en:"Imines",        sub:true},
-  kunststoff: {emoji:"🎄",  de:"Kunststoffe",                   en:"Plastics",      sub:true}
+  kunststoff: {emoji:"🎄",  de:"Kunststoffe",                   en:"Plastics",      sub:true},
+  radikalstarter:{emoji:"💥", de:"Stabilisierte Radikalstarter", en:"Stabilised Radical Initiators", sub:true}
 };
 
 /* Zuordnung zu Stufen (Info-Feld an jeder Stoffklasse):
@@ -4159,7 +4173,8 @@ const CLASS_LEVEL = {
   aminosaeure:{grade:null,   sek2:true, deep:false},
   peptid:     {grade:null,   sek2:true, deep:false},
   imin:       {grade:null,   sek2:true, deep:true},
-  kunststoff: {grade:null,   sek2:true, deep:false}
+  kunststoff: {grade:null,   sek2:true, deep:false},
+  radikalstarter:{grade:null, sek2:true, deep:false}
 };
 
 /* Vorauswahl innerhalb einer Stoffklasse (Peptide: Di-/Tri-/Tetra-/Penta-/Oligopeptide); Substanz-Feld `group` */
@@ -4195,7 +4210,7 @@ const CLASS_ORDER = [
   "element","metal","transition","salt","molecule","acid","base",
   "alkan","alkan_iso","alken","alken_iso","alkin","alkin_iso",
   "aromat","alkanol","alkanal","alkanon","alkansaeure","ester",
-  "polyen","polyol","imin","aminosaeure","peptid","kunststoff"
+  "polyen","polyol","imin","aminosaeure","peptid","kunststoff","radikalstarter"
 ];
 
 /* Alte CLASSES-Variable für Rückwärtskompatibilität (wird im neuen UI nicht mehr verwendet) */
@@ -5904,7 +5919,7 @@ const TILE_FISCHER = { id: "fischer", emoji: "✚", labelKey: "tile_fischer" };
    sowie die funktionellen Klassen Alkanole, Alkanale, Alkanone, Carbonsäuren und Ester.
    Die Skelett-Kachel erscheint nur, wenn skeletal() tatsächlich etwas liefert. */
 const SKELETAL_CLASSES = ["alkan","alkan_iso","alken","alken_iso","alkin","alkin_iso",
-                          "aromat","alkanol","alkanal","alkanon","alkansaeure","ester","polyen","polyol","imin","aminosaeure","peptid","kunststoff"];
+                          "aromat","alkanol","alkanal","alkanon","alkansaeure","ester","polyen","polyol","imin","aminosaeure","peptid","kunststoff","radikalstarter"];
 function taskTypesFor(subst) {
   if (!subst) return TASK_TYPES;
   if (subst.klass === "transition") {
@@ -6117,6 +6132,10 @@ const CONTEXT_INFO = {
   pvc:{emoji:"🚿", de:"Aus Vinylchlorid (Chlorethen), das aus Ethin und Chlorwasserstoff entsteht (elektrophile Addition). Die polare C–Cl-Bindung erhöht die Kräfte zwischen den Ketten: Hart-PVC für Rohre und Fensterprofile, mit Weichmachern weich für Schläuche und Bodenbeläge. Brennt schlecht und setzt dabei Chlorwasserstoff frei.", en:"Made from vinyl chloride (chloroethene), which is formed from ethyne and hydrogen chloride (electrophilic addition). The polar C–Cl bond strengthens the forces between the chains: rigid PVC for pipes and window frames, plasticised soft PVC for hoses and floor coverings. Burns poorly and releases hydrogen chloride."},
   ps:{emoji:"🥡", de:"Aus Styrol (Vinylbenzol). Die sperrigen Phenylringe machen PS hart, glasklar und spröde: CD-Hüllen, Joghurtbecher. Mit Pentan aufgeschäumt entsteht Styropor (EPS). Brennt stark rußend wegen der aromatischen Ringe.", en:"Made from styrene (vinylbenzene). The bulky phenyl rings make PS hard, clear and brittle: CD cases, yoghurt pots. Foamed with pentane it becomes expanded polystyrene (EPS). Burns with a very sooty flame because of the aromatic rings."},
   pmma:{emoji:"🔆", de:"Plexiglas (Acrylglas) aus Methacrylsäuremethylester (MMA), radikalisch polymerisiert, z. B. mit Dibenzoylperoxid als Radikalstarter. Die Seitengruppen verhindern kristalline Bereiche: glasklar, leicht, bruchfest; Rückleuchten, Brillengläser. Ein Thermoplast, der sich beim Erhitzen wieder in MMA zerlegen lässt. Resin-Harze für 3D-Drucker sind dagegen vernetzte Diacrylate, kein PMMA.", en:"Plexiglass (acrylic glass) from methyl methacrylate (MMA), polymerised radically, e.g. with dibenzoyl peroxide as initiator. The side groups prevent crystalline regions: crystal-clear, light, shatter-resistant; tail lights, spectacle lenses. A thermoplastic that can be split back into MMA by heating. 3D-printing resins, by contrast, are crosslinked diacrylates, not PMMA."},
+  // ---- Stabilisierte Radikalstarter (Q1 20) ----
+  dibenzoylperoxid:{emoji:"🔥", de:"Klassischer Starter für die Polymerisation von MMA zu Plexiglas (und für Polystyrol). Die O–O-Bindung des Peroxids ist schwach: Beim Erwärmen (ab ca. 70 °C) bricht sie homolytisch, es entstehen zwei Benzoyloxy-Radikale. Deren ungepaartes Elektron ist über die beiden O-Atome der Carboxylgruppe verteilt (Mesomerie). Unter CO₂-Abspaltung werden daraus Phenylradikale, die die Kette starten. Auch in Aknecremes (Benzoylperoxid).", en:"The classic initiator for polymerising MMA to Plexiglas (and for polystyrene). The O–O bond of the peroxide is weak: on heating (from about 70 °C) it breaks homolytically into two benzoyloxy radicals. Their unpaired electron is spread over both O atoms of the carboxyl group (resonance). Losing CO₂, they turn into phenyl radicals that start the chain. Also found in acne creams (benzoyl peroxide)."},
+  aibn:{emoji:"🌡️", de:"Azo-Starter: Beim Erwärmen (ca. 65–85 °C) spaltet AIBN Stickstoff (N₂) ab, die sehr stabile N≡N-Bindung ist die Triebkraft. Übrig bleiben zwei 2-Cyano-2-propyl-Radikale (CH₃)₂C·–C≡N. Sie sind doppelt stabilisiert: durch Mesomerie mit der Nitrilgruppe (Elektron auch am N) und durch Hyperkonjugation der sechs C–H-Bindungen der Methylgruppen. Vorteil gegenüber Peroxiden: kein Sauerstoff im Radikal, gut berechenbarer Zerfall.", en:"An azo initiator: on heating (about 65–85 °C) AIBN releases nitrogen (N₂); the very stable N≡N bond is the driving force. What remains are two 2-cyano-2-propyl radicals (CH₃)₂C·–C≡N. They are doubly stabilised: by resonance with the nitrile group (electron also on N) and by hyperconjugation of the six C–H bonds of the methyl groups. Advantage over peroxides: no oxygen in the radical, a predictable decomposition."},
+  tpol:{emoji:"💡", de:"Photoinitiator im Harz von Resin-3D-Druckern (1–3 %). Statt Wärme liefert Licht die Energie: Ein Photon mit 405 nm (≈ 295 kJ/mol) spaltet die C(=O)–P-Bindung homolytisch. Es entstehen ein 2,4,6-Trimethylbenzoyl-Radikal (σ-Radikal am Carbonyl-C, nur schwach stabilisiert) und ein Phosphinoyl-Radikal (Elektron am P, ebenfalls kaum delokalisiert). Gerade weil beide Radikale reaktiv sind, startet die Polymerisation sofort dort, wo das Licht auftrifft.", en:"Photoinitiator in the resin of resin 3D printers (1–3 %). Light instead of heat supplies the energy: a 405 nm photon (≈ 295 kJ/mol) cleaves the C(=O)–P bond homolytically. This gives a 2,4,6-trimethylbenzoyl radical (a σ radical on the carbonyl C, only weakly stabilised) and a phosphinoyl radical (electron on P, also hardly delocalised). Precisely because both radicals are reactive, polymerisation starts immediately wherever the light hits."},
   ptfe:{emoji:"🍳", de:"Teflon: Alle H-Atome des Polyethens sind durch F-Atome ersetzt. Die sehr starken C–F-Bindungen und die Hülle aus F-Atomen machen PTFE extrem reaktionsträge und antihaftend: Pfannenbeschichtung, Dichtungen, Membran in Gore-Tex. Gehört zu den PFAS, die sich in der Umwelt kaum abbauen.", en:"Teflon: all H atoms of polyethylene are replaced by F atoms. The very strong C–F bonds and the sheath of F atoms make PTFE extremely unreactive and non-stick: pan coatings, seals, the membrane in Gore-Tex. It belongs to the PFAS, which hardly break down in the environment."},
   pan:{emoji:"🧶", de:"Aus Acrylnitril; die polaren Nitrilgruppen (–C≡N) ziehen die Ketten stark zusammen. Wird zu Fasern versponnen (Acrylwolle) und ist Ausgangsstoff für Kohlenstofffasern. Als Monomer steckt Acrylnitril auch im Copolymer ABS.", en:"Made from acrylonitrile; the polar nitrile groups (–C≡N) pull the chains strongly together. Spun into fibres (acrylic wool) and the starting material for carbon fibres. As a monomer, acrylonitrile is also part of the copolymer ABS."},
   pva:{emoji:"🫧", de:"Polyvinylalkohol: viele OH-Gruppen bilden Wasserstoffbrücken zu Wasser, darum wasserlöslich. Folie von Waschmittelkapseln und Spülmaschinentabs, wasserlösliches Stützmaterial im 3D-Druck. Entsteht nicht direkt aus „Vinylalkohol“, sondern über Polyvinylacetat. Löslich heißt nicht abbaubar.", en:"Polyvinyl alcohol: many OH groups form hydrogen bonds to water, hence water-soluble. Film of detergent pods and dishwasher tablets, water-soluble support material in 3D printing. Not made directly from 'vinyl alcohol' but via polyvinyl acetate. Soluble does not mean biodegradable."},

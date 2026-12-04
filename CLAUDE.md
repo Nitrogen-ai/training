@@ -98,6 +98,11 @@ unten _n_. Gruppen `polymerisat`/`polyester` (`CLASS_GROUPS`).
   `polyNSvg` (Export-Beschriftung, tspan mit dy).
 `parseSpec` kennt `[Cl]`; `VALENCE`/`LONE_PAIRS` mit F und Cl. Regression: alle Nicht-Kunststoff-Renderings identisch.
 
+**Stabilisierte Radikalstarter (`sub:"radikalstarter"` 💥, seit 2026-12-04, Q1 Sitzung 20):** Dibenzoylperoxid, AIBN,
+TPO-L als Engine-Einträge (eigene Klasse, weil keine gemeinsame funktionelle Gruppe). P über `[P]`, `VALENCE.P = 5`,
+`LONE_PAIRS.P = 0` (nur Phosphinoyl-P in TPO-L; ältere P-Formeln haben eigene Koordinaten). Nicht-Peptid-Einträge
+dürfen jetzt `flips` tragen (TPO-L: Ethoxy über P–O gespiegelt, sonst stößt CH₂ an den Phenylring). Regression: 0 Abweichungen.
+
 **Säure-Base-Formen (Export-Modus, nur Lewis):** `protGroups` findet in `subst.full()` über Bindungsmuster
 Carboxylgruppen (α / Rest), α-N und basische Seitenketten (Lys-NH₂, Arg-Guanidino =NH, His-Ring-N); `protApply`
 deprotoniert (O⁻, 3 freie EP) bzw. protoniert (N⁺, H über `fillHydrogens` mit `vDelta`), Koordinaten bleiben.
