@@ -83,12 +83,20 @@ Nachbarbindungen (Gleichstand: nach unten). Zentriert bleibt nur C=O/C=S mit bes
 Bindung. Lewis-Formeln (structural) zeichnen weiter symmetrisch. Gilt automatisch für alle Engine-Stoffe und
 für mit `render` erzeugte Fremdgrafiken (z. B. Ninhydrin).
 
-**Kunststoffe (`sub:"kunststoff"`, seit 2026-12-03):** eigener Katalog `POLY_DEFS` mit festem Layout (nicht die Engine:
-deren Zickzack-Kandidaten setzen Klammern quer durch Atome). Hauptkette waagerecht, Seitengruppen oben/unten, `R` =
-Kettenfortsetzung (`polyEnd`: kein Symbol, `polyEndsOutward` schiebt R hinter das äußerste Atom); `render` zeichnet bei
-`struct.polymer` eckige Klammern 0,3 Bindungslängen innen vom R und rechts unten _n_. Lewis über `fillHydrogens`,
-Skelett: Hauptkette ±`POLY_ZZ` im Zickzack. Gruppen `polymerisat`/`polyester` (`CLASS_GROUPS`). `parseSpec` kennt
-jetzt `[Cl]`; `VALENCE`/`LONE_PAIRS` mit F und Cl. Regression 708 alte Renderings identisch.
+**Kunststoffe (`sub:"kunststoff"`, seit 2026-12-03, Geometrie überarbeitet 2026-12-04):** eigener Katalog `POLY_DEFS`
+mit festem Layout (nicht die Engine: deren Zickzack-Kandidaten setzen Klammern quer durch Atome). `R` = Kettenfortsetzung
+(`polyEnd`: kein Symbol); `render` zeichnet bei `struct.polymer` eckige Klammern 0,3 Bindungslängen innen vom R, rechts
+unten _n_. Gruppen `polymerisat`/`polyester` (`CLASS_GROUPS`).
+- Lewis (`polyLewis`): Hauptkette waagerecht, H über `polyCrossH` exakt im 90°-Kreuz (O–H linear); stoßen Atome zweier
+  Kettenatome zusammen (H am CH₂ ↔ H der Methylgruppe, Ring-H), wird die Kette dort auf Abstand 2 gestreckt (wie
+  verzweigte Alkane). Ring-H danach über `fillHydrogens`. `lpAt:{Atom:[Grad]}` je Eintrag (PMMA-Ester-O: oben/rechts).
+- Skelett (`polySkeletal`): Kette im 120°-Zickzack (±30°, wie Hexan), Ringbindungen waagerecht; Seitengruppen starr
+  gedreht: eine auf der Außenwinkelhalbierenden (Methyl senkrecht wie bei verzweigten Alkanen), zwei ±45° (`skSpread`).
+  `skPhase`/`skDir` überschreiben (PMMA: quartäres C unten, CH₃ hoch, Ester runter). Endbindungen behalten die
+  Zickzack-Richtung (`zigzag`), nur bei weit ausladender Seitengruppe (t > 1,75) waagerecht.
+- Summenformel „(C₂H₄)ₙ“: U+2099 fehlt in Helvetica → Anzeige über `polyN` (HTML `<sub class="poly-n">`) bzw.
+  `polyNSvg` (Export-Beschriftung, tspan mit dy).
+`parseSpec` kennt `[Cl]`; `VALENCE`/`LONE_PAIRS` mit F und Cl. Regression: alle Nicht-Kunststoff-Renderings identisch.
 
 **Säure-Base-Formen (Export-Modus, nur Lewis):** `protGroups` findet in `subst.full()` über Bindungsmuster
 Carboxylgruppen (α / Rest), α-N und basische Seitenketten (Lys-NH₂, Arg-Guanidino =NH, His-Ring-N); `protApply`

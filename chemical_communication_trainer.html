@@ -332,6 +332,7 @@
     color: var(--text);
   }
   .substance-item .formula { color: var(--dim); font-size: 0.75rem; font-style: italic; margin-left: 0.4em; }
+  sub.poly-n { font-style: italic; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
   .substance-item:hover {
     background: rgba(124,106,247,0.1);
     border-color: var(--accent);
@@ -3031,11 +3032,11 @@ const POLY_DEFS = [
   {key:"pmma", group:"polymerisat", name:"Polymethylmethacrylat (PMMA)", en:"Poly(methyl methacrylate) (PMMA)", formula:"(C₅H₈O₂)ₙ",
     aliases:["polymethylmethacrylat","pmma","plexiglas","acrylglas","poly(methylmethacrylat)","poly(methyl methacrylate)","polymethacrylsäuremethylester"],
     atoms:[["R",0,0],["C",1,0],["C",2,0],["R",3,0],["C",2,-1],["C",2,1],["O",1.134,1.5],["O",2.866,1.5],["C",2.866,2.5]],
-    bonds:[[0,1,1],[1,2,1],[2,3,1],[2,4,1],[2,5,1],[5,6,2],[5,7,1],[7,8,1]], chain:[0,1,2,3]},
+    bonds:[[0,1,1],[1,2,1],[2,3,1],[2,4,1],[2,5,1],[5,6,2],[5,7,1],[7,8,1]], chain:[0,1,2,3], lpAt:{7:[-90,0]}, skPhase:1, skDir:{4:-90, 5:90}},
   {key:"ptfe", group:"polymerisat", name:"Polytetrafluorethen (PTFE)", en:"Polytetrafluoroethylene (PTFE)", formula:"(C₂F₄)ₙ",
     aliases:["polytetrafluorethen","polytetrafluorethylen","ptfe","teflon","polytetrafluoroethylene"],
     atoms:[["R",0,0],["C",1,0],["C",2,0],["R",3,0],["F",1,-1],["F",1,1],["F",2,-1],["F",2,1]],
-    bonds:[[0,1,1],[1,2,1],[2,3,1],[1,4,1],[1,5,1],[2,6,1],[2,7,1]], chain:[0,1,2,3]},
+    bonds:[[0,1,1],[1,2,1],[2,3,1],[1,4,1],[1,5,1],[2,6,1],[2,7,1]], chain:[0,1,2,3], skSpread:30},
   {key:"pan", group:"polymerisat", name:"Polyacrylnitril (PAN)", en:"Polyacrylonitrile (PAN)", formula:"(C₃H₃N)ₙ",
     aliases:["polyacrylnitril","pan","polyacrylonitrile"],
     atoms:[["R",0,0],["C",1,0],["C",2,0],["R",3,0],["C",2,1],["N",2,2]], bonds:[[0,1,1],[1,2,1],[2,3,1],[2,4,1],[4,5,3]], chain:[0,1,2,3]},
@@ -3056,42 +3057,159 @@ const POLY_DEFS = [
     bonds:[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,2],[5,7,1],[7,8,2],[8,9,1],[9,10,2],[10,11,1],[11,12,2],[12,7,1],[10,13,1],[13,14,2],[13,15,1]],
     chain:[0,1,2,3,4,5,7,10,13,15], ring:[7,8,9,10,11,12]}
 ];
-// R-Enden so weit nach außen, dass die Klammern (0,3 Bindungslängen innen vom R) nichts schneiden
+// R-Enden so weit nach außen, dass die Klammern (0,3 Bindungslängen innen vom R) nichts schneiden.
+// Lewis: Endbindung waagerecht; Skelett: Endbindung behält ihre Zickzack-Richtung und wird nur verlängert.
 function polyEndsOutward(st) {
   const inner = st.atoms.filter(a => a.e !== "R");
-  const x0 = Math.min(...inner.map(a => a.x)), x1 = Math.max(...inner.map(a => a.x));
+  const m = a => (st.zigzag && a.e !== "C" && a.lp ? 0.3 : 0);
+  const x0 = Math.min(...inner.map(a => a.x - m(a))), x1 = Math.max(...inner.map(a => a.x + m(a)));
   for (const b of st.bonds) {
     const [r, k] = st.atoms[b.a].e === "R" ? [b.a, b.b] : st.atoms[b.b].e === "R" ? [b.b, b.a] : [-1, -1];
     if (r < 0) continue;
     const R = st.atoms[r], K = st.atoms[k];
-    R.x = R.x < K.x ? Math.min(K.x - 1, x0 - 0.65) : Math.max(K.x + 1, x1 + 0.65);
-    R.y = K.y;
+    const dx = R.x - K.x, dy = R.y - K.y, len = Math.hypot(dx, dy) || 1;
+    if (!st.zigzag || Math.abs(dx) < 1e-6) {
+      R.x = R.x < K.x ? Math.min(K.x - 1, x0 - 0.65) : Math.max(K.x + 1, x1 + 0.65);
+      R.y = K.y;
+      continue;
+    }
+    const need = dx < 0 ? K.x - (x0 - 0.65) : (x1 + 0.65) - K.x;      // nötiger x-Abstand
+    const t = Math.max(1, need / (Math.abs(dx) / len));
+    if (t > 1.75) { R.x = K.x + Math.sign(dx) * need; R.y = K.y; continue; }   // Seitengruppe ragt weit hinaus: waagerecht
+    R.x = K.x + dx / len * t; R.y = K.y + dy / len * t;
   }
   return st;
+}
+/* Lewis: H an Atomen, deren Bindungen alle waagerecht/senkrecht liegen, exakt im Kreuz (90°) –
+   bevorzugt gegenüber einer vorhandenen Bindung (O–H linear), dann oben/unten, dann links/rechts.
+   Übrige Atome (Ring) über fillHydrogens. */
+function polyCrossH(atoms, bonds) {
+  const n0 = atoms.length;
+  for (let i = 0; i < n0; i++) {
+    const v = VALENCE[atoms[i].e]; if (!v || atoms[i].e === "R") continue;
+    const { angles, order } = neighborAngles(atoms, bonds, i);
+    let k = v - order; if (k <= 0) continue;
+    const q = angles.map(a => Math.round(a / (Math.PI / 2)));
+    if (angles.some((a, j) => Math.abs(a - q[j] * Math.PI / 2) > 1e-6)) continue;
+    const used = new Set(q.map(x => ((x % 4) + 4) % 4));
+    const pref = [...used].map(x => (x + 2) % 4).concat([1, 3, 0, 2]);   // 1 = unten, 3 = oben (y nach unten)
+    for (const dir of pref) {
+      if (k <= 0) break;
+      if (used.has(dir)) continue;
+      used.add(dir); k--;
+      const t = dir * Math.PI / 2;
+      atoms.push({ e: "H", x: atoms[i].x + Math.round(Math.cos(t)), y: atoms[i].y + Math.round(Math.sin(t)), lp: 0 });
+      bonds.push({ a: i, b: atoms.length - 1, o: 1 });
+    }
+  }
+}
+/* Skelett: Hauptkette im Zickzack mit 120° (Bindungen ±30° zur Waagerechten, wie die Alkan-Skelette),
+   Bindungen an einen Ring in der Kette waagerecht (Ring starr). Seitengruppen starr gedreht:
+   eine Gruppe auf der Außenwinkelhalbierenden, zwei Gruppen ±45° (d.skSpread) dazu.
+   d.skPhase (±1) erzwingt die Phase (+1: erstes Kettenatom nach der linken Kettenfortsetzung liegt oben),
+   d.skDir {Seitenatom: Grad, y nach unten} legt einzelne Gruppenrichtungen fest. */
+function polySkeletal(d, atoms, bonds) {
+  const ring = new Set(d.ring || []), chain = d.chain;
+  const anchor = new Array(atoms.length).fill(-1);
+  chain.forEach(c => { anchor[c] = c; });
+  const adj = atoms.map(() => []); bonds.forEach(b => { adj[b.a].push(b.b); adj[b.b].push(b.a); });
+  for (const c of chain) { const st = [c]; while (st.length) { const u = st.pop(); for (const v of adj[u]) if (anchor[v] < 0) { anchor[v] = c; st.push(v); } } }
+  const orig = atoms.map(a => ({ x: a.x, y: a.y }));
+  // Phase aus der ersten Seitengruppe außerhalb eines Rings: deren Kettenatom knickt zu ihr hin
+  let phase = d.skPhase || 0;
+  if (!phase) {
+    phase = 1;
+    for (let k = 1; k < chain.length - 1; k++) {
+      const c = chain[k]; if (ring.has(c)) continue;
+      const side = atoms.findIndex((a, i) => anchor[i] === c && i !== c);
+      if (side >= 0) { const up = orig[side].y < orig[c].y; phase = ((k % 2 === 1) === up) ? 1 : -1; break; }
+    }
+  }
+  // Kette ablaufen: Zickzack-Bindungen abwechselnd auf/ab, Ring starr verschoben
+  const P = atoms.map(() => null);
+  P[chain[0]] = { x: 0, y: 0 };
+  let s = -phase;                     // erste Bindung: bei phase +1 nach oben (y negativ)
+  const S30 = Math.sin(30 * DEG), C30 = Math.cos(30 * DEG);
+  for (let k = 0; k + 1 < chain.length; k++) {
+    const a = chain[k], b = chain[k + 1];
+    if (ring.has(a) && ring.has(b)) { P[b] = { x: P[a].x + orig[b].x - orig[a].x, y: P[a].y + orig[b].y - orig[a].y }; continue; }
+    if (ring.has(a) || ring.has(b)) { P[b] = { x: P[a].x + 1, y: P[a].y }; continue; }
+    P[b] = { x: P[a].x + C30, y: P[a].y + s * S30 }; s = -s;
+  }
+  // Ringatome (außer den Kettenatomen) starr mit dem Ring-Eintrittsatom
+  if (ring.size) {
+    const e = chain.find(c => ring.has(c));
+    for (const i of ring) if (!P[i]) P[i] = { x: P[e].x + orig[i].x - orig[e].x, y: P[e].y + orig[i].y - orig[e].y };
+  }
+  // Seitengruppen
+  for (let k = 0; k < chain.length; k++) {
+    const c = chain[k]; if (ring.has(c)) {
+      // Substituent am Ring (z. B. PET): starr mitverschoben
+      atoms.forEach((a, i) => { if (anchor[i] === c && i !== c && !P[i]) P[i] = { x: P[c].x + orig[i].x - orig[c].x, y: P[c].y + orig[i].y - orig[c].y }; });
+      continue;
+    }
+    const roots = adj[c].filter(v => anchor[v] === c && v !== c && !ring.has(v));
+    if (!roots.length) continue;
+    const nb = [chain[k - 1], chain[k + 1]].filter(x => x !== undefined).map(x => Math.atan2(P[x].y - P[c].y, P[x].x - P[c].x));
+    let bis = Math.atan2(-(Math.sin(nb[0]) + Math.sin(nb[1])), -(Math.cos(nb[0]) + Math.cos(nb[1])));
+    if (Math.hypot(Math.sin(nb[0]) + Math.sin(nb[1]), Math.cos(nb[0]) + Math.cos(nb[1])) < 1e-6) bis = orig[roots[0]].y < orig[c].y ? -Math.PI / 2 : Math.PI / 2;
+    // Reihenfolge: ursprünglich obere Gruppe bekommt die „obere“ der beiden Richtungen
+    roots.sort((p, q) => orig[p].y - orig[q].y || orig[p].x - orig[q].x);
+    let dirs = roots.length === 1 ? [bis] : [bis - (d.skSpread || 45) * DEG, bis + (d.skSpread || 45) * DEG].sort((p, q) => Math.sin(p) - Math.sin(q));
+    roots.forEach((r, j) => {
+      const target = d.skDir && d.skDir[r] !== undefined ? d.skDir[r] * DEG : dirs[j];
+      const a0 = Math.atan2(orig[r].y - orig[c].y, orig[r].x - orig[c].x), rot = target - a0;
+      const cs = Math.cos(rot), sn = Math.sin(rot);
+      // ganzer Teilbaum hinter r (ohne c)
+      const seen = new Set([c, r]), st = [r];
+      while (st.length) { const u = st.pop(); for (const v of adj[u]) if (!seen.has(v)) { seen.add(v); st.push(v); } }
+      for (const i of seen) {
+        if (i === c) continue;
+        const ox = orig[i].x - orig[c].x, oy = orig[i].y - orig[c].y;
+        P[i] = { x: P[c].x + ox * cs - oy * sn, y: P[c].y + ox * sn + oy * cs };
+      }
+    });
+  }
+  atoms.forEach((a, i) => { if (P[i]) { a.x = P[i].x; a.y = P[i].y; } });
+}
+/* Lewis: H im Kreuz; stoßen dabei Atome zweier benachbarter Kettenatome zusammen (z. B. H am CH₂ und
+   H der Methylgruppe am Nachbar-C), wird die Hauptkette an dieser Stelle auf Abstand 2 gestreckt
+   (wie die Lewis-Formeln der verzweigten Alkane). */
+function polyLewis(d, atoms, bonds) {
+  const chainIdx = new Map(d.chain.map((c, k) => [c, k]));
+  const adj = atoms.map(() => []); bonds.forEach(b => { adj[b.a].push(b.b); adj[b.b].push(b.a); });
+  const anchor = new Array(atoms.length).fill(-1);
+  d.chain.forEach(c => { anchor[c] = c; });
+  for (const c of d.chain) { const st = [c]; while (st.length) { const u = st.pop(); for (const v of adj[u]) if (anchor[v] < 0) { anchor[v] = c; st.push(v); } } }
+  let res = null;
+  for (let iter = 0; iter < 6; iter++) {
+    const A = atoms.map(a => ({ ...a })), B = bonds.map(b => ({ ...b }));
+    polyCrossH(A, B);
+    res = fillHydrogens({ atoms: A, bonds: B }, true);
+    const RA = res.atoms, RB = res.bonds;
+    const anc = i => i < atoms.length ? chainIdx.get(anchor[i]) : chainIdx.get(anchor[RB.find(b => b.b === i).a]);
+    let gap = -1;
+    for (let i = 0; i < RA.length && gap < 0; i++) for (let j = i + 1; j < RA.length; j++) {
+      if (RA[i].e === "R" || RA[j].e === "R" || Math.hypot(RA[i].x - RA[j].x, RA[i].y - RA[j].y) > 0.75) continue;
+      const ki = anc(i), kj = anc(j);
+      if (ki !== kj) { gap = Math.min(ki, kj); break; }
+    }
+    if (gap < 0) break;
+    atoms.forEach((a, i) => { if (chainIdx.get(anchor[i]) > gap) a.x += 1; });
+  }
+  return res;
 }
 function polymerStruct(d, mode) {
   const atoms = d.atoms.map(([e, x, y]) => ({ e, x, y, lp: e === "R" ? 0 : (LONE_PAIRS[e] || 0), hidden: false, polyEnd: e === "R" }));
   const bonds = d.bonds.map(([a, b, o]) => ({ a, b, o }));
   if (mode === "skeletal") {
-    // Anker: jedes Seitenatom gehört zu dem Hauptkettenatom, von dem aus es ohne Hauptkette erreichbar ist
-    const anchor = new Array(atoms.length).fill(-1);
-    d.chain.forEach(c => { anchor[c] = c; });
-    const adj = atoms.map(() => []); bonds.forEach(b => { adj[b.a].push(b.b); adj[b.b].push(b.a); });
-    for (const c of d.chain) { const st = [c]; while (st.length) { const u = st.pop(); for (const v of adj[u]) if (anchor[v] < 0) { anchor[v] = c; st.push(v); } } }
-    // Phase: erstes Hauptkettenatom mit Seitengruppe knickt zu seiner Seitengruppe hin
-    let phase = 1;
-    for (let k = 0; k < d.chain.length; k++) {
-      const c = d.chain[k], side = atoms.findIndex((a, i) => anchor[i] === c && i !== c);
-      if (side >= 0 && !(d.ring && d.ring.includes(c))) { const up = atoms[side].y < atoms[c].y ? -1 : 1; phase = (k % 2 === 0 ? 1 : -1) * up; break; }
-    }
-    const shift = d.chain.map((c, k) => (d.ring && d.ring.includes(c) ? 0 : (k % 2 === 0 ? 1 : -1) * phase * POLY_ZZ));
-    const byChain = new Map(d.chain.map((c, k) => [c, shift[k]]));
-    atoms.forEach((a, i) => { if (!(d.ring && d.ring.includes(anchor[i]))) a.y += byChain.get(anchor[i]) || 0; });
+    polySkeletal(d, atoms, bonds);
     atoms.forEach(a => { a.hidden = a.e === "C"; });
     addSkeletalHeteroH(atoms, bonds);
-    return polyEndsOutward({ atoms, bonds, name: d.name, formula: d.formula, polymer: true });
+    return polyEndsOutward({ atoms, bonds, name: d.name, formula: d.formula, polymer: true, zigzag: true });
   }
-  const s = fillHydrogens({ atoms, bonds, name: d.name, formula: d.formula }, true);
+  if (d.lpAt) for (const [i, deg] of Object.entries(d.lpAt)) atoms[i].lpAt = deg;
+  const s = { ...polyLewis(d, atoms, bonds), name: d.name, formula: d.formula };
   s.atoms.forEach(a => { if (a.e === "R") a.polyEnd = true; });
   return polyEndsOutward({ ...s, polymer: true });
 }
@@ -5186,17 +5304,19 @@ function qualifiesDualModel(subst) {
 function formulaPlain(subst) {
   const fws = formulaWithState(subst);
   const m = fws.match(/^(.*?)\(„?[a-z]+“?\)$/);
-  return m ? m[1] : fws;
+  return polyN(m ? m[1] : fws);
 }
+/* Kunststoffe: „ₙ“ (U+2099) fehlt in Helvetica/Arial → als kursives, tiefgestelltes n setzen */
+function polyN(html) { return String(html).replace(/ₙ/g, '<sub class="poly-n">n</sub>'); }
 
 /* Summenformel mit Aggregatzustand als tiefgestellter Index für die Anzeige.
    z.B. H₂SO₄ + Zustand l → "H₂SO₄" gefolgt von kleinem (l) als <sub>. */
 function formulaDisplay(subst) {
   const fws = formulaWithState(subst);  // "H₂SO₄(l)"
   const m = fws.match(/^(.*?)\((„?[a-z]+“?)\)$/);
-  if (!m) return fws;
+  if (!m) return polyN(fws);
   const base = m[1], state = m[2];
-  return `${base}<sub class="state-index">(${state})</sub>`;
+  return `${polyN(base)}<sub class="state-index">(${state})</sub>`;
 }
 
 /* SVG-Box-Wrapper für Tile-Inhalt */
@@ -5490,12 +5610,19 @@ function renderForExport(subst, rep, lang) {
   }
   const cx = W/2, nameY = H + 66 * k, formulaY = H + 118 * k;
   const label = `<text x="${cx}" y="${nameY}" font-size="${40 * k}" font-family="Helvetica,Arial,sans-serif" font-weight="600" text-anchor="middle" fill="#1c1712">${escapeXml(name)}</text>` +
-                (formula ? `<text x="${cx}" y="${formulaY}" font-size="${30 * k}" font-family="Helvetica,Arial,sans-serif" font-style="italic" text-anchor="middle" fill="#6c6358">${escapeXml(formula)}</text>` : "");
+                (formula ? `<text x="${cx}" y="${formulaY}" font-size="${30 * k}" font-family="Helvetica,Arial,sans-serif" font-style="italic" text-anchor="middle" fill="#6c6358">${polyNSvg(escapeXml(formula), 30 * k)}</text>` : "");
   const end = svg.lastIndexOf("</svg>");   // letztes Ende (Grenzformeln enthalten verschachtelte <svg>)
   svg = svg.slice(0, end) + label + svg.slice(end);
   return svg;
 }
 
+/* SVG-Gegenstück zu polyN: n kleiner und tiefer, danach Grundlinie zurück */
+function polyNSvg(txt, fs) {
+  const i = txt.indexOf("ₙ");
+  if (i < 0) return txt;
+  const dy = (fs * 0.3).toFixed(1);
+  return txt.slice(0, i) + `<tspan font-size="${(fs * 0.72).toFixed(1)}" dy="${dy}">n</tspan><tspan dy="-${dy}">` + txt.slice(i + 1) + `</tspan>`;
+}
 function escapeXml(s) {
   return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
