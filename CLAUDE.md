@@ -164,3 +164,6 @@ Klassen `true` (Wiederholung/Grundlagen) — bei Bedarf in `CLASS_LEVEL` ändern
 ## Öffentlich — Vorsicht
 - Public Repo mit GitHub Pages, von Schüler:innen einsehbar.
   Keine personenbezogenen Daten.
+
+## Sprachregel: Lernen statt Arbeit
+Bei Schülerinnen und Schülern nie „Arbeit“, „arbeiten“, „Arbeitsauftrag“, „Arbeitsblatt“ o. Ä. schreiben, sondern stets „lernen“, „Lernauftrag“, „Lernleistung“, „Lernfortschritte“, „Lernmaterial“ usw. (Nutzerwunsch, 21.12.2026). Gilt für alle Texte an oder über Lernende: Anschreiben, Lernpfade, Aufgabenblätter, Formulare, Feedback-Mails.
