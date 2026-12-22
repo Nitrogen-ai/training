@@ -116,6 +116,7 @@ th{font-weight:600}
 .bars .t em{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);font-style:normal}
 .srow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--ink)}
 .flex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btnlike{display:inline-flex;align-items:center;min-height:48px;padding:0 14px;border:2px solid var(--ink);border-radius:10px;cursor:pointer}
 .scroll{overflow-x:auto}
 @media(max-width:600px){.ex h2{font-size:30px}#tbar .big{font-size:60px}.dot{width:62px;height:62px}.step .val{min-width:96px}table{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -153,8 +154,68 @@ const PLAN = {
       ex:[{ id:'crunch', short:'Crunch', name:'Crunches auf der Schrägbank', sub:'Bauch · 10-kg-Scheibe vor der Brust', type:'plate', w:10, reps:12 },
           { id:'revcurl', short:'Rev. Curl', name:'Reverse Curls', sub:'Brachialis, Unterarm · Obergriff, zwei Kurzhanteln gleichzeitig', type:'db', n:2, w:7.5, reps:10 }] }
   ]},
-  mi: null,
-  fr: null
+  mi: { name: 'Mittwoch', blocks: [
+    { id:'mi1', sets:3, rest:45, change:60, setup:'',
+      ex:[{ id:'latpull', short:'Latzug', name:'Latzug kniend', sub:'Latissimus, Bizeps · am Kabelzug, auf dem Boden kniend', type:'cable', w:30, reps:10 }] },
+    { id:'mi2', sets:3, rest:45, change:60, setup:'Kettlebell holen',
+      ex:[{ id:'goblin', short:'Goblin', name:'Goblin Squats', sub:'Beine, Gesäß, Rumpf · Kettlebell vor der Brust', type:'kb', w:24, reps:10 }] },
+    { id:'mi3', sets:3, rest:45, change:60, setup:'Beide Kabelzüge nach oben, Einzelgriffe einhängen',
+      ex:[{ id:'revfly', short:'Rev. Fly', name:'Reverse Flys am Kabelturm', sub:'Hintere Schulter, oberer Rücken · beide Seiten gleichzeitig, von oben vorn nach hinten außen ziehen', type:'cable2', w:5, reps:12 }] },
+    { id:'mi4', sets:3, rest:45, change:60, setup:'An die Bank setzen, je eine Kettlebell über die Turnschuhe',
+      ex:[{ id:'calfseat', short:'Waden', name:'Wadenheben an der Bank', sub:'Waden, Schienbein · sitzend, je eine Kettlebell über den Turnschuhen, über die Fußspitzen arbeiten', type:'kb', n:2, w:8, reps:15 }] },
+    { id:'mi5', sets:3, rest:45, change:60, setup:'An beiden Türmen Griffe oben einhängen',
+      ex:[{ id:'tri2', short:'Trizeps', name:'Trizepsdrücken an beiden Türmen', sub:'Trizeps · beide Kabelzüge gleichzeitig, Ellbogen fest am Körper', type:'cable2', w:2.5, reps:12 }] },
+    { id:'mi6', sets:3, rest:45, change:60, setup:'Box oder Bank als Stufe hinstellen',
+      ex:[{ id:'boxstep', short:'Box Steps', name:'Box Steps', sub:'Beine, Gesäß · zwei Kurzhanteln, je Bein', type:'db', n:2, w:15, reps:8, uni:1 }] },
+    { id:'mi7', sets:3, rest:45, change:60, setup:'Bank schräg stellen (30 bis 45 Grad)',
+      ex:[{ id:'incdb', short:'Schrägbank', name:'Kurzhantel-Schrägbankdrücken', sub:'Obere Brust, vordere Schulter, Trizeps · zwei Kurzhanteln', type:'db', n:2, w:15, reps:10 }] },
+    { id:'mi8', sets:3, rest:45, change:60, setup:'Lehne als Auflage für den Oberarm einstellen',
+      ex:[{ id:'inccurl', short:'Bizeps', name:'Isolierte Bizepscurls an der Schrägbank', sub:'Bizeps · Oberarm auf der geneigten Bankfläche, unten ganz strecken, 3 s absenken, bis 1 bis 2 Wdh. vor dem Muskelversagen, je Arm', type:'db', n:1, w:7.5, reps:10, uni:1 }] },
+    { id:'mi9', sets:3, rest:45, change:0, setup:'Matte hinlegen, Wrist Roller mit Gewicht bereit',
+      ex:[{ id:'wiper', short:'Wipers', name:'Windshield Wipers', sub:'Seitliche Bauchmuskeln · auf dem Rücken, Beine gestreckt von Seite zu Seite, jede Seite zählt', type:'bw', noW:1, reps:10 },
+          { id:'wristroll', short:'Wrist Roll', name:'Wrist Roller', sub:'Unterarm · Gewicht ganz aufwickeln und wieder abwickeln = 1 Wdh.', type:'roller', w:5, reps:2 }] }
+  ]},
+  fr: { name: 'Freitag', blocks: [
+    { id:'fr1', sets:3, rest:45, change:60, setup:'',
+      ex:[{ id:'pullw', short:'Klimmzüge', name:'Gewichtete Klimmzüge', sub:'Latissimus, Bizeps, oberer Rücken · Zusatzgewicht am Gürtel oder im Rucksack', type:'bw', w:5, reps:6 }] },
+    { id:'fr2', sets:3, rest:45, change:60, setup:'Zusatzgewicht ablegen, Platz frei machen',
+      ex:[{ id:'lungejump', short:'Lunge Jumps', name:'Lunge Jumps', sub:'Beine, Gesäß, Sprungkraft · aus dem Ausfallschritt tief gehen, springen, in der Luft die Beine wechseln; jede Landung zählt', type:'bw', noW:1, reps:12 }] },
+    { id:'fr3', sets:3, rest:45, change:60, setup:'Seil unten am Turm einhängen',
+      ex:[{ id:'trioh', short:'Trizeps', name:'Trizeps über Kopf am Seil', sub:'Trizeps, langer Kopf · Rücken zum Turm, Seil über den Kopf strecken', type:'cable', w:10, reps:12 }] },
+    { id:'fr4', sets:3, rest:45, change:60, setup:'Kettlebell holen, Platz nach vorn',
+      ex:[{ id:'swing', short:'Swings', name:'Russian Kettlebell Swings', sub:'Gesäß, hintere Oberschenkel, Rücken · Schwung aus der Hüfte bis auf Brusthöhe', type:'kb', w:24, reps:15 }] },
+    { id:'fr5', sets:3, rest:45, change:60, setup:'Scheibe oder Weste für den Rücken bereitlegen',
+      ex:[{ id:'pushw', short:'Liegestütze', name:'Gewichtete Liegestütze', sub:'Brust, Trizeps, Rumpf · Gewicht auf dem oberen Rücken', type:'bw', w:10, reps:25 }] },
+    { id:'fr6', sets:3, rest:45, change:0, setup:'Bank oder Griffe für den L-Sitz, Kurzhantel bereit',
+      ex:[{ id:'lsit', short:'L-Sitz', name:'L-Sitz', sub:'Bauch, Hüftbeuger, Trizeps · Beine waagerecht halten; Antippen startet den Halte-Timer', type:'bw', noW:1, hold:1, reps:60 },
+          { id:'dbrot', short:'Rotation', name:'Kurzhantel-Rotation', sub:'Unterarm · Hantel an einem Ende fassen, langsam nach innen und außen drehen, je Arm', type:'db', n:1, w:5, reps:12, uni:1 }] }
+  ]}
+};
+/* Dehnen nach dem Training: [Name, Ausführung, Sekunden, Seiten] */
+const STRETCH = {
+  mo: [
+    ['Hüftbeuger im Halbkniestand', 'Vorderer Oberschenkel, Hüftbeuger · ein Knie ab, Becken nach vorn schieben, Gesäß anspannen', 25, 2],
+    ['Brust am Turm', 'Brust, vordere Schulter · Unterarm an den Pfosten, Oberkörper wegdrehen', 25, 2],
+    ['Wade an der Wand', 'Wade · hinteres Bein gestreckt, Ferse bleibt am Boden', 25, 2],
+    ['Trizeps und Lat über Kopf', 'Trizeps, Latissimus · Ellbogen hinter den Kopf, zur Gegenseite neigen', 25, 2],
+    ['Unterarm', 'Unterarm · Arm gestreckt, Handrücken und danach Handfläche mit der anderen Hand heranziehen', 20, 2]
+  ],
+  mi: [
+    ['Lat in der Kindhaltung', 'Latissimus · auf den Fersen sitzen, Arme weit vorn, Hände zu einer Seite wandern', 25, 2],
+    ['Hüftbeuger im Halbkniestand', 'Vorderer Oberschenkel, Hüftbeuger · ein Knie ab, Becken nach vorn schieben', 25, 2],
+    ['Schienbein im Fersensitz', 'Schienbein, Fußrücken · auf den Fußrücken sitzen, Knie leicht anheben', 30, 1],
+    ['Wade an der Wand', 'Wade · hinteres Bein gestreckt, Ferse bleibt am Boden', 25, 2],
+    ['Brust und Bizeps an der Wand', 'Brust, Bizeps · Arm gestreckt auf Schulterhöhe, Daumen nach unten, Körper wegdrehen', 25, 2],
+    ['Unterarm-Beuger', 'Unterarm · Arm gestreckt, Finger mit der anderen Hand nach hinten ziehen', 20, 2]
+  ],
+  fr: [
+    ['Lat und Trizeps über Kopf', 'Latissimus, Trizeps · Ellbogen hinter den Kopf, zur Gegenseite neigen', 25, 2],
+    ['Figur 4 im Sitzen', 'Gesäß, Hüfte · Knöchel aufs andere Knie, aufrecht nach vorn neigen', 25, 2],
+    ['Hüftbeuger im Halbkniestand', 'Vorderer Oberschenkel, Hüftbeuger · ein Knie ab, Becken nach vorn schieben', 25, 2],
+    ['Vorbeuge im Stehen', 'Hintere Oberschenkel, unterer Rücken · Knie locker, Oberkörper hängen lassen', 30, 1],
+    ['Brust am Turm', 'Brust, vordere Schulter · Unterarm an den Pfosten, Oberkörper wegdrehen', 25, 2],
+    ['Unterarm-Beuger', 'Unterarm · Arm gestreckt, Finger nach hinten ziehen', 20, 2]
+  ]
 };
 const DAYS = [['mo','Mo'],['mi','Mi'],['fr','Fr']];
 const LS = 'trainingstakt.v1';
@@ -174,7 +235,7 @@ let S = {
   settings: { upd: 0, sound: true, bar: 13, plates: [25,15,10,5,2.5,1.25], blk: {}, last: {} },
   sessions: [], active: null
 };
-{ const w = new Date().getDay(); S.day = (w === 3 && PLAN.mi) ? 'mi' : (w === 5 && PLAN.fr) ? 'fr' : 'mo'; }
+{ const w = new Date().getDay(); S.day = (w === 3 || w === 4) ? 'mi' : (w === 5 || w === 6) ? 'fr' : 'mo'; }
 
 const blocks = day => (PLAN[day]?.blocks || []).map(b => ({ ...b,
   rest: S.settings.blk[b.id]?.rest ?? b.rest, change: S.settings.blk[b.id]?.change ?? b.change }));
@@ -186,9 +247,9 @@ const roundDone = (A, b, s) => b.ex.every(e => [...Array(sides(e)).keys()].every
 const roundsDone = (A, b) => { let n = 0; for (let s = 0; s < b.sets; s++) if (roundDone(A,b,s)) n++; return n; };
 const blockDone = (A, b) => roundsDone(A, b) === b.sets;
 const unitFrac = (A, b) => { let t = 0, d = 0; for (let s = 0; s < b.sets; s++) for (const e of b.ex) for (let i = 0; i < sides(e); i++) { t++; if (A.done[key(e,s,i)] != null) d++; } return t ? d/t : 0; };
-const estEx = (e, reps) => sides(e) * (reps * 3 + 12);
+const estEx = (e, reps) => sides(e) * (e.hold ? reps + 10 : reps * 3 + 12);
 const estRound = (A, b) => b.ex.reduce((a, e) => a + estEx(e, A.reps[e.id]), 0);
-const loadOf = (e, w) => e.type === 'bar' ? S.settings.bar + 2*w : e.type === 'db' ? (e.n || 1) * w : w;
+const loadOf = (e, w) => e.noW ? 0 : e.type === 'bar' ? S.settings.bar + 2*w : (e.type === 'db' || e.type === 'kb') ? (e.n || 1) * w : e.type === 'cable2' ? 2*w : w;
 
 function plateSplit(side) {
   const list = [...S.settings.plates].sort((a,b) => b - a); const out = []; let r = Math.round(side*100)/100;
@@ -197,14 +258,22 @@ function plateSplit(side) {
 }
 function wMain(e, w) {
   if (e.type === 'bar') return { big: fmt(loadOf(e,w)) + ' kg', small: 'je Seite ' + fmt(w) + ' kg' };
-  if (e.type === 'kb') return { big: fmt(w) + ' kg', small: 'Kettlebell' };
-  if (e.type === 'db') return e.n === 2 ? { big: '2 × ' + fmt(w), small: 'kg Kurzhanteln' } : { big: fmt(w) + ' kg', small: 'Kurzhantel' };
+  if (e.noW) return { big: '', small: 'Körpergewicht' };
+  if (e.type === 'kb') return e.n === 2 ? { big: '2 × ' + fmt(w) + ' kg', small: 'Kettlebells' } : { big: fmt(w) + ' kg', small: 'Kettlebell' };
+  if (e.type === 'cable2') return { big: '2 × ' + fmt(w) + ' kg', small: 'je Turm' };
+  if (e.type === 'bw') return w > 0 ? { big: '+' + fmt(w) + ' kg', small: 'Zusatzgewicht' } : { big: '0 kg', small: 'nur Körpergewicht' };
+  if (e.type === 'roller') return { big: fmt(w) + ' kg', small: 'an der Rolle' };
+  if (e.type === 'db') return e.n === 2 ? { big: '2 × ' + fmt(w) + ' kg', small: 'Kurzhanteln' } : { big: fmt(w) + ' kg', small: 'Kurzhantel' };
   if (e.type === 'cable') return { big: fmt(w) + ' kg', small: 'Steckgewicht' };
   return { big: fmt(w) + ' kg', small: 'Scheibe' };
 }
 function setupText(e, w) {
   if (e.type === 'bar') { const p = plateSplit(w); return 'Stange ' + fmt(S.settings.bar) + ' kg, je Seite ' + (p.out.map(fmt).join(' + ') || 'nichts'); }
-  if (e.type === 'kb') return 'Kettlebell ' + fmt(w) + ' kg';
+  if (e.noW) return '';
+  if (e.type === 'kb') return (e.n === 2 ? '2 Kettlebells à ' : 'Kettlebell ') + fmt(w) + ' kg';
+  if (e.type === 'cable2') return 'Beide Türme je ' + fmt(w) + ' kg';
+  if (e.type === 'bw') return w > 0 ? 'Zusatzgewicht ' + fmt(w) + ' kg' : '';
+  if (e.type === 'roller') return 'Wrist Roller ' + fmt(w) + ' kg';
   if (e.type === 'db') return (e.n === 2 ? '2 Kurzhanteln à ' : 'Kurzhantel ') + fmt(w) + ' kg';
   if (e.type === 'cable') return 'Kabelturm ' + fmt(w) + ' kg';
   return 'Scheibe ' + fmt(w) + ' kg';
@@ -271,8 +340,28 @@ function timerRem() { const t = S.active?.timer; return t ? t.dur - (Date.now() 
 function tapSet(bi, id, s, side) {
   const a = A(); const bl = blocks(a.day); const b = bl[bi]; const e = b.ex.find(x => x.id === id);
   const k = key(e, s, side); const prev = a.done[k];
-  if (prev == null) {
-    a.done[k] = a.reps[id];
+  if (prev == null && e.hold) {
+    if (a.timer?.kind === 'hold') return;
+    if (!a.start) { a.start = Date.now(); wake(); }
+    a.cur = bi; const open = a.chg.find(c => c.end == null); if (open) open.end = Date.now();
+    a.timer = { kind: 'hold', start: Date.now(), dur: a.reps[id], to: bi, beeped: false, h: { bi, id, s, side } };
+    beep(660, .08, .25); touchActive(); render(); return;
+  }
+  if (prev == null) markDone(a, bl, bi, e, s, k, a.reps[id]);
+  else if (prev > 0) a.done[k] = e.hold ? Math.max(0, prev - 5) : prev - 1;
+  else delete a.done[k];
+  touchActive(); render();
+}
+function completeHold(val) {
+  const a = S.active; const h = a?.timer?.h; if (!h) return;
+  a.timer = null; const bl = blocks(a.day); const e = bl[h.bi].ex.find(x => x.id === h.id);
+  markDone(a, bl, h.bi, e, h.s, key(e, h.s, h.side), Math.round(val));
+  touchActive(); render();
+}
+function markDone(a, bl, bi, e, s, k, val) {
+  const b = bl[bi];
+  {
+    a.done[k] = val;
     if (!a.start) { a.start = Date.now(); wake(); }
     a.cur = bi;
     const open = a.chg.find(c => c.end == null); if (open) open.end = Date.now();
@@ -286,16 +375,14 @@ function tapSet(bi, id, s, side) {
       } else startTimer('rest', b.rest, bi);
     }
     beep(660, .08, .25);
-  } else if (prev > 0) a.done[k] = prev - 1;
-  else delete a.done[k];
-  touchActive(); render();
+  }
 }
 
 function finish() {
   const a = S.active; if (!a) return;
   const bl = blocks(a.day);
   const rec = { kind: 'record', id: a.id, day: a.day, date: ymd(a.start || Date.now()), start: a.start || Date.now(), end: Date.now(),
-    chg: a.chg.map(c => ({ ...c, end: c.end ?? Date.now() })),
+    chg: a.chg.map(c => ({ ...c, end: c.end ?? Date.now() })), stretch: Object.keys(a.stretch || {}).length,
     ex: bl.flatMap(b => b.ex.map(e => ({ id: e.id, name: e.name, short: e.short, type: e.type, w: a.w[e.id], load: loadOf(e, a.w[e.id]), target: a.reps[e.id],
       sets: [...Array(b.sets).keys()].map(s => [...Array(sides(e)).keys()].map(i => a.done[key(e,s,i)] ?? null)) }))) };
   if (!rec.ex.some(x => x.sets.flat().some(v => v != null))) { S.active = null; S.ui = {}; touchActive(); render(); return; }
@@ -369,7 +456,7 @@ function renderTrain() {
     const rd = roundsDone(a, x);
     const c = a.chg.find(c => c.from === x.id);
     return `<button class="row ${a.cur === i ? 'cur' : ''} ${blockDone(a, x) ? 'done' : ''}" data-a="cur" data-b="${i}">
-      <b>${i + 1}</b><span><span class="n">${esc(x.ex.map(e => e.name).join(' + '))}</span><br><span class="m">${esc(x.ex.map(e => { const m = wMain(e, a.w[e.id]); return m.big + ' × ' + a.reps[e.id]; }).join(' · '))} · ${x.sets} Sätze</span></span>
+      <b>${i + 1}</b><span><span class="n">${esc(x.ex.map(e => e.name).join(' + '))}</span><br><span class="m">${esc(x.ex.map(e => { const m = wMain(e, a.w[e.id]); return (m.big ? m.big + ' × ' : '') + a.reps[e.id] + (e.hold ? ' s' : ''); }).join(' · '))} · ${x.sets} Sätze</span></span>
       <span class="pips">${[...Array(x.sets).keys()].map(s => `<span class="${s < rd ? 'd' : ''}"></span>`).join('')}</span></button>`
       + (x.change && i < bl.length - 1 ? `<div class="chgrow">Umbau ${mmss(x.change)}${c ? ' · gebraucht ' + mmss(((c.end ?? Date.now()) - c.start) / 1000) : ''}</div>` : '');
   }).join('')}</div>`;
@@ -384,7 +471,19 @@ function renderTrain() {
     </div>
     <div class="tl" aria-label="Zeitleiste der Einheit">${tl}</div>
     <div class="tll">${tll}</div>
-    <div class="grid">${card}<div>${list}</div></div>`;
+    <div class="grid">${card}<div>${list}</div></div>
+    ${stretchHtml(a)}`;
+}
+
+function stretchHtml(a) {
+  const L = STRETCH[a.day] || []; if (!L.length) return '';
+  const tot = L.reduce((t, x) => t + x[2] * x[3], 0);
+  const done = a.stretch || {};
+  return `<section class="card"><h2>Dehnen, ca. ${Math.ceil(tot / 60)} min</h2>
+    <p class="muted">Direkt nach dem letzten Satz, ruhig in die Dehnung atmen, kein Wippen. Start läuft für beide Seiten, bei der Hälfte kommt ein Doppelton zum Wechseln.</p>
+    <div class="list">${L.map((x, i) => `<div class="row ${done[i] ? 'done' : ''}" style="cursor:default"><b>${done[i] ? '✓' : i + 1}</b>
+      <span><span class="n">${esc(x[0])}</span><br><span class="m">${esc(x[1])} · ${x[3] > 1 ? x[2] + ' s je Seite' : x[2] + ' s'}</span></span>
+      <button data-a="stretch" data-i="${i}" class="${done[i] ? '' : 'solid'}">${done[i] ? 'Nochmal' : 'Start'}</button></div>`).join('')}</div></section>`;
 }
 
 function exHtml(a, b, e) {
@@ -398,19 +497,20 @@ function exHtml(a, b, e) {
   const sets = [...Array(b.sets).keys()].map(s => {
     const dots = [...Array(sides(e)).keys()].map(i => {
       const v = a.done[key(e,s,i)]; const cls = v == null ? '' : v >= a.reps[e.id] ? 'done' : 'part';
-      return `<button class="dot ${cls}" data-a="set" data-b="${a.cur}" data-id="${e.id}" data-s="${s}" data-i="${i}" aria-label="Satz ${s+1}${e.uni ? (i ? ' rechts' : ' links') : ''}">${v ?? a.reps[e.id]}</button>`;
+      const run = a.timer?.kind === 'hold' && a.timer.h.id === e.id && a.timer.h.s === s && a.timer.h.side === i;
+      return `<button class="dot ${cls}${run ? ' part' : ''}" data-a="set" data-b="${a.cur}" data-id="${e.id}" data-s="${s}" data-i="${i}" aria-label="Satz ${s+1}${e.uni ? (i ? ' rechts' : ' links') : ''}">${v ?? a.reps[e.id]}</button>`;
     }).join('');
     return `<div class="set"><span class="pair">${dots}</span><small>Satz ${s + 1}${e.uni ? ' · L / R' : ''}</small></div>`;
   }).join('');
   return `<div class="ex">
     <h2>${esc(e.name)}</h2><p class="sub">${esc(e.sub)}</p>${lastHtml(e, w)}
     <div class="ctl">
-      <div class="step"><button data-a="w" data-id="${e.id}" data-d="-1.25" aria-label="1,25 kg weniger">◀ −1,25</button>
+      ${e.noW ? '' : `<div class="step"><button data-a="w" data-id="${e.id}" data-d="-1.25" aria-label="1,25 kg weniger">◀ −1,25</button>
         <span class="val"><span class="num">${m.big}</span><small>${m.small}</small></span>
-        <button data-a="w" data-id="${e.id}" data-d="1.25" aria-label="1,25 kg mehr">+1,25 ▶</button></div>
-      <div class="step sm"><button data-a="r" data-id="${e.id}" data-d="-1" aria-label="eine Wiederholung weniger">−</button>
-        <span class="val"><span class="num">${a.reps[e.id]}</span><small>Wdh.${e.uni ? ' je Seite' : ''}</small></span>
-        <button data-a="r" data-id="${e.id}" data-d="1" aria-label="eine Wiederholung mehr">+</button></div>
+        <button data-a="w" data-id="${e.id}" data-d="1.25" aria-label="1,25 kg mehr">+1,25 ▶</button></div>`}
+      <div class="step sm"><button data-a="r" data-id="${e.id}" data-d="${e.hold ? -5 : -1}" aria-label="weniger">−</button>
+        <span class="val"><span class="num">${a.reps[e.id]}</span><small>${e.hold ? 'Sekunden' : 'Wdh.' + (e.uni ? ' je Seite' : '')}</small></span>
+        <button data-a="r" data-id="${e.id}" data-d="${e.hold ? 5 : 1}" aria-label="mehr">+</button></div>
     </div>${plates}
     <div class="sets">${sets}</div></div>`;
 }
@@ -422,7 +522,10 @@ function lastOf(id) {
 function lastHtml(e, w) {
   const L = lastOf(e.id); if (!L) return '';
   const all = L.x.sets.every(st => st.every(v => v != null && v >= L.x.target));
-  const d = Math.round((w - L.x.w) * 100) / 100;
+  const d = e.noW ? 0 : Math.round((w - L.x.w) * 100) / 100;
+  const unit = e.hold ? ' s' : '';
+  if (e.noW) return `<div class="last"><span>Letztes Mal (${dlong(L.s.start)}): ${esc(L.x.sets.map(st => st.map(v => v ?? '–').join('/')).join(', '))}${unit}</span>${all
+    ? `<button data-a="r" data-id="${e.id}" data-d="${e.hold ? 5 : 1}">Alles geschafft: ${e.hold ? '+5 s' : '+1 Wdh.'}</button>` : '<span class="muted">Nicht alles geschafft, Ziel halten</span>'}</div>`;
   const verdict = d > 0 ? `<span>Heute +${fmt(d)} kg</span>` : d < 0 ? `<span class="muted">Heute leichter</span>`
     : all ? `<button data-a="w" data-id="${e.id}" data-d="1.25">Alles geschafft: +1,25 kg</button>` : `<span class="muted">Nicht alles geschafft, Gewicht halten</span>`;
   return `<div class="last"><span>Letztes Mal (${dlong(L.s.start)}): <b>${esc(wMain(e, L.x.w).big)}</b> · ${esc(L.x.sets.map(st => st.map(v => v ?? '–').join('/')).join(', '))}</span>${verdict}</div>`;
@@ -434,6 +537,14 @@ function renderBar() {
   const bl = blocks(a.day); const t = a.timer;
   if (t) {
     const to = bl[t.to];
+    if (t.kind === 'hold' || t.kind === 'stretch') {
+      const nm = t.kind === 'hold' ? bl[t.h.bi].ex.find(x => x.id === t.h.id).name : STRETCH[a.day][t.i][0];
+      const sub = t.kind === 'hold' ? 'Halten, Signal am Ende' : (t.sides > 1 ? 'Bei der Hälfte Seite wechseln (Signal)' : 'Ruhig weiteratmen');
+      bar.className = 'rest';
+      bar.innerHTML = `<div class="wrap"><div class="lab"><b>${t.kind === 'hold' ? 'Halten: ' : 'Dehnen: '}${esc(nm)}</b><span>${sub}</span></div><span class="big" id="tnum">0:00</span>
+        <span class="btns"><button data-a="tdone">Fertig</button><button data-a="tskip">Abbruch</button></span></div>`;
+      return;
+    }
     const lab = t.kind === 'rest'
       ? `<b>Pause</b><span>Als Nächstes: ${esc(nextLabel(a, bl))}</span>`
       : `<b>Umbau → ${esc(to.ex.map(e => e.name).join(' + '))}</b><span>${esc([to.setup, ...to.ex.map(e => setupText(e, a.w[e.id]))].filter(Boolean).join(' · '))}</span>`;
@@ -442,7 +553,7 @@ function renderBar() {
       <span class="btns"><button data-a="tadj" data-d="-15">−15</button><button data-a="tadj" data-d="15">+15</button><button data-a="tskip">${t.kind === 'rest' ? 'Weiter' : 'Bereit'}</button></span></div>`;
   } else if (S.ui.allDone) {
     bar.className = 'rest';
-    bar.innerHTML = `<div class="wrap"><div class="lab"><b>Alles geschafft</b><span>Speichern schreibt die Einheit ins Logbuch.</span></div><span class="btns"><button data-a="finishnow">Speichern</button></span></div>`;
+    bar.innerHTML = `<div class="wrap"><div class="lab"><b>Alles geschafft</b><span>Jetzt kurz dehnen (unten), dann speichern.</span></div><span class="btns"><button data-a="finishnow">Speichern</button></span></div>`;
   } else {
     bar.className = '';
     bar.innerHTML = `<div class="wrap"><div class="lab"><b>${a.start ? 'Jetzt: ' + esc(nextLabel(a, bl)) : 'Bereit, wenn du es bist'}</b><span id="sync">${esc(sync)}</span></div>
@@ -451,7 +562,7 @@ function renderBar() {
 }
 function nextLabel(a, bl) {
   const n = nextStep(a, bl); if (!n) return 'nächster Block';
-  return n.e.name + ', Satz ' + (n.s + 1) + (n.e.uni ? (n.i ? ', rechts' : ', links') : '') + ' · ' + wMain(n.e, a.w[n.e.id]).big;
+  return n.e.name + ', Satz ' + (n.s + 1) + (n.e.uni ? (n.i ? ', rechts' : ', links') : '') + (wMain(n.e, a.w[n.e.id]).big ? ' · ' + wMain(n.e, a.w[n.e.id]).big : '');
 }
 
 let lastSec = null;
@@ -466,6 +577,9 @@ function tick(silent) {
   const sec = Math.ceil(r);
   if (!silent && sec !== lastSec && sec > 0 && sec <= 3) beep(740, .09, .25);
   lastSec = sec;
+  if (a.timer.kind === 'stretch' && a.timer.sides > 1 && !a.timer.mid && r <= a.timer.dur / 2) { a.timer.mid = true; if (!silent) { beep(880, .2); setTimeout(() => beep(880, .2), 250); } }
+  if (r <= 0 && a.timer.kind === 'hold') { alarm(); completeHold(a.timer.dur); return; }
+  if (r <= 0 && a.timer.kind === 'stretch') { alarm(); (a.stretch ||= {})[a.timer.i] = 1; a.timer = null; touchActive(); render(); return; }
   if (r <= 0 && !a.timer.beeped) { a.timer.beeped = true; if (!silent || r > -2) alarm(); touchActive(); }
   if (a.timer.kind === 'chg' && S.view === 'train' && (Date.now() / 1000 | 0) % 2 === 0) {
     const seg = document.querySelectorAll('.seg.chg i'); // Umbau-Fortschritt in der Zeitleiste nachziehen
@@ -500,14 +614,15 @@ function renderLog() {
     ${sum ? `<section><div class="card"><h2>Gespeichert: ${dlong(sum.start)}</h2>
       <div class="stats"><div class="stat"><small>Dauer</small><span class="num">${Math.round(dur(sum) / 60)} min</span></div>
       <div class="stat"><small>Bewegte Last</small><span class="num">${fmt(Math.round(vol(sum)))} kg</span></div>
-      <div class="stat"><small>Sätze</small><span class="num">${sum.ex.reduce((t, x) => t + x.sets.filter(s => s.some(v => v != null)).length, 0)}</span></div></div></div></section>` : ''}
+      <div class="stat"><small>Sätze</small><span class="num">${sum.ex.reduce((t, x) => t + x.sets.filter(s => s.some(v => v != null)).length, 0)}</span></div></div>
+      ${backupHtml()}<button class="solid" data-a="backup">Backup in iCloud sichern</button></div></section>` : ''}
     <section><h2>Entwicklung</h2>${prog ? `<div class="prog">${prog}</div>` : '<p class="muted">Nach der ersten gespeicherten Einheit erscheinen hier die Gewichte je Übung.</p>'}</section>
     <section><h2>Umbauzeiten: Plan und gebraucht</h2>${cs.length ? `<div class="bars">${cs.map(c => { const avg = c.act.reduce((a, b) => a + b, 0) / c.act.length;
       return `<div class="b"><span>${esc(nm(c.from))} → ${esc(nm(c.to))}<br><span class="muted">Ø ${mmss(avg)} · Plan ${mmss(c.plan)}</span></span><span class="t"><i style="width:${avg / cmax * 100}%"></i><em style="left:${c.plan / cmax * 100}%"></em></span></div>`; }).join('')}</div>
       <p class="muted">Balken = durchschnittlich gebrauchte Zeit, Strich = geplante Umbauzeit. Gemessen vom Ende des letzten Satzes bis zum ersten Satz der nächsten Übung.</p>` : '<p class="muted">Noch keine Messungen.</p>'}</section>
     <section><h2>Einheiten</h2>${ss.length ? `<div class="scroll"><table><thead><tr><th>Datum</th><th>Dauer</th><th>Übungen</th><th></th></tr></thead><tbody>${ss.map(s => `<tr>
       <td>${dlong(s.start)}<br><span class="muted">${hhmm(s.start)}–${hhmm(s.end)}</span></td><td>${Math.round(dur(s) / 60)} min</td>
-      <td>${s.ex.filter(x => x.sets.flat().some(v => v != null)).map(x => `${esc(x.short || x.name)} ${fmt(x.load)} kg: ${x.sets.map(st => st.map(v => v ?? '–').join('/')).join(', ')}`).join('<br>')}</td>
+      <td><b>${esc(PLAN[s.day]?.name || '')}</b>${s.stretch ? ' · gedehnt' : ''}<br>${s.ex.filter(x => x.sets.flat().some(v => v != null)).map(x => `${esc(x.short || x.name)}${x.load ? ' ' + fmt(x.load) + ' kg' : ''}: ${x.sets.map(st => st.map(v => v ?? '–').join('/')).join(', ')}`).join('<br>')}</td>
       <td><button data-a="del" data-id="${esc(s.id)}" class="${S.ui.del === s.id ? 'solid' : ''}">${S.ui.del === s.id ? 'Löschen?' : '×'}</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Noch keine Einheiten gespeichert.</p>'}</section>`;
 }
 
@@ -526,11 +641,46 @@ function renderSettings() {
         <input id="plates" value="${esc(S.settings.plates.map(String).join(', '))}" inputmode="decimal"></div>
       <div class="srow"><span>Signalton bei Pausenende</span><button data-a="sound" class="${S.settings.sound ? 'on' : ''}">${S.settings.sound ? 'An' : 'Aus'}</button></div>
     </section>
-    <section><h2>Daten</h2><p class="muted">${esc(sync)}. Das Logbuch liegt im Browser und, wenn du bei Claude angemeldet bist, privat in deinem Konto, sodass Tablet und Rechner denselben Stand sehen.</p>
+    <section><h2>Backup</h2>${backupHtml()}
+      <p class="muted">„Backup sichern“ öffnet das Teilen-Menü: dort „In Dateien sichern“ wählen und einen Ordner in iCloud Drive nehmen, zum Beispiel Trainingstakt. „Backup laden“ liest so eine Datei wieder ein, auf demselben oder einem neuen Gerät. Einheiten werden zusammengeführt, nichts wird doppelt.</p>
+      <div class="flex"><button class="solid" data-a="backup">Backup sichern</button><label class="btnlike" for="impfile">Backup laden</label><input type="file" id="impfile" accept=".json,application/json" hidden><span id="filemsg" class="muted"></span></div>
+    </section>
+    <section><h2>Daten</h2><p class="muted">${esc(sync)}. Das Logbuch liegt im Speicher dieses Browsers${db ? ' und privat in deinem Claude-Konto' : ''}. Nutze auf dem Tablet immer dasselbe Icon vom Home-Bildschirm: Safari und das Icon haben getrennte Speicher.</p>
       <div class="flex"><button data-a="copy">Logbuch als JSON kopieren</button><button data-a="copycsv">Als CSV kopieren</button></div>
       <p><label for="imp">Sicherung einfügen (JSON)</label><textarea id="imp" rows="4"></textarea></p>
       <div class="flex"><button data-a="imp">Einfügen und zusammenführen</button><span id="impmsg" class="muted"></span></div>
     </section>`;
+}
+
+function backupHtml() {
+  const b = S.settings.lastBackup;
+  const days = b ? Math.floor((Date.now() - b) / 864e5) : null;
+  return `<p><b>Letzte Sicherung:</b> ${b ? dlong(b) + (days ? ', vor ' + days + (days === 1 ? ' Tag' : ' Tagen') : ', heute') : 'noch nie'} · ${S.sessions.length} Einheiten im Logbuch</p>`;
+}
+function backupData() { return JSON.stringify({ app: 'trainingstakt', version: 1, saved: Date.now(), settings: S.settings, sessions: S.sessions }, null, 1); }
+async function backup(btn) {
+  const name = 'trainingstakt-backup-' + ymd(Date.now()) + '.json';
+  const text = backupData();
+  const ok = () => { S.settings.lastBackup = Date.now(); touchSettings(); render(); };
+  if (window.claude) { copy(text, btn); return; } // in Claude: keine Downloads, nur Kopieren
+  try {
+    const file = new File([text], name, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: name }); ok(); return; }
+  } catch (e) { if (e?.name === 'AbortError') return; }
+  try {
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const l = document.createElement('a'); l.href = url; l.download = name; document.body.append(l); l.click(); l.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000); ok();
+  } catch { copy(text, btn); }
+}
+function importText(text) {
+  const j = JSON.parse(text);
+  const list = (j.sessions || []).filter(s => s && s.id && Array.isArray(s.ex));
+  const have = new Set(S.sessions.map(s => s.id)); let n = 0;
+  for (const s of list) if (!have.has(s.id)) { const r = { ...s, kind: 'record' }; S.sessions.push(r); put(s.id, r); n++; }
+  if (j.settings && (j.settings.upd || 0) > (S.settings.upd || 0)) { S.settings = { ...S.settings, ...j.settings }; touchSettings(); }
+  S.sessions.sort((a, b) => b.start - a.start); saveLocal();
+  return n;
 }
 
 function csv() {
@@ -564,6 +714,13 @@ document.addEventListener('click', ev => {
   }
   if (act === 'start') { const a = A(); if (a && !a.start) { a.start = Date.now(); wake(); touchActive(); render(); } return; }
   if (act === 'tadj') { const t = S.active?.timer; if (t) { t.dur = Math.max(5, t.dur + +d.d); if (timerRem() > 0) t.beeped = false; touchActive(); tick(true); } return; }
+  if (act === 'tdone') { const t = S.active?.timer; if (!t) return;
+    if (t.kind === 'hold') completeHold((Date.now() - t.start) / 1000);
+    else { (S.active.stretch ||= {})[t.i] = 1; S.active.timer = null; touchActive(); render(); } return; }
+  if (act === 'stretch') { const a = A(); if (!a) return; const x = STRETCH[a.day][+d.i];
+    if (!a.start) { a.start = Date.now(); wake(); }
+    a.timer = { kind: 'stretch', i: +d.i, start: Date.now(), dur: x[2] * x[3], sides: x[3], to: a.cur, beeped: false }; touchActive(); render(); return; }
+  if (act === 'backup') { backup(el); return; }
   if (act === 'tskip') { if (S.active) { S.active.timer = null; touchActive(); render(); } return; }
   if (act === 'finish') { askConfirm('finish', finish); return; }
   if (act === 'finishnow') { finish(); return; }
@@ -579,15 +736,18 @@ document.addEventListener('click', ev => {
   if (act === 'copycsv') { copy(csv(), el); return; }
   if (act === 'imp') {
     const msg = $('#impmsg');
-    try { const j = JSON.parse($('#imp').value); const list = (j.sessions || []).filter(s => s && s.id && Array.isArray(s.ex));
-      const have = new Set(S.sessions.map(s => s.id)); let n = 0;
-      for (const s of list) if (!have.has(s.id)) { S.sessions.push({ ...s, kind: 'record' }); put(s.id, { ...s, kind: 'record' }); n++; }
-      S.sessions.sort((a, b) => b.start - a.start); saveLocal(); msg.textContent = n + ' Einheiten übernommen'; }
+    try { msg.textContent = importText($('#imp').value) + ' Einheiten übernommen'; }
     catch { msg.textContent = 'Das ist kein gültiges JSON aus dieser Seite.'; }
     return;
   }
 });
 document.addEventListener('change', ev => {
+  if (ev.target.id === 'impfile') {
+    const f = ev.target.files?.[0]; if (!f) return;
+    f.text().then(t => { const n = importText(t); render(); const m = $('#filemsg'); if (m) m.textContent = n + ' Einheiten übernommen'; })
+      .catch(() => { const m = $('#filemsg'); if (m) m.textContent = 'Datei ist kein Backup dieser Seite.'; });
+    return;
+  }
   if (ev.target.id === 'plates') {
     const v = ev.target.value.split(/[;,\s]+/).map(x => parseFloat(x.replace(',', '.'))).filter(x => x > 0);
     if (v.length) { S.settings.plates = [...new Set(v)].sort((a, b) => b - a); touchSettings(); }
@@ -596,6 +756,7 @@ document.addEventListener('change', ev => {
 
 /* ---------- Start ---------- */
 function boot(hot) {
+  try { navigator.storage?.persist?.(); } catch {}
   try { const j = JSON.parse(localStorage.getItem(LS) || 'null');
     if (j) { S.settings = { ...S.settings, ...j.settings }; S.sessions = j.sessions || []; S.active = j.active || null; } } catch {}
   if (hot?.active && (!S.active || hot.active.upd >= S.active.upd)) S.active = hot.active;
